@@ -59,3 +59,46 @@ com a taxa de acerto histórica de cada faixa).
 
 **Por quê:** começar com os parâmetros num lugar só evita o problema de 02/12 (variável de
 cenário esquecida no terminal).
+
+---
+
+## Passo 2 — Coleta dos dados
+
+**O que foi feito:**
+
+| Script | Fonte | O que traz |
+|---|---|---|
+| `ingest.py` | ONS (dados abertos, CKAN) | geração por usina, carga, CMO. Igual à V2.4 |
+| `ingest_clima_hidro.py` | ONS + Open-Meteo | EAR, ENA e clima **observado** de Candiota e Canoas. Igual à V2.4, só com o docstring atualizado |
+| `ingest_previsao.py` | Open-Meteo **Previous Runs API** | **novo**: previsão do tempo **como era conhecida na época** |
+
+Os três registram arquivo, URL e SHA-256 no mesmo `data/raw/ingestion_manifest.json`.
+
+**Previsão do tempo, em detalhe:**
+
+- Para cada hora τ, a API devolve `<variável>_previous_dayN`, que é o valor previsto
+  N × 24h antes de τ. São usadas as rodadas de **2 e 3 dias antes**.
+- Variáveis:
+  - temperatura a 2 m;
+  - chuva;
+  - vento a 100 m, a altura das turbinas.
+- Polos:
+  - térmicos: Candiota e Canoas;
+  - eólicos: Osório e Santa Vitória do Palmar.
+
+  Vento forte nos parques tende a reduzir o despacho térmico.
+- Período: de 01/2024 (início do arquivo de previsões na maioria dos modelos) até
+  **depois de amanhã**. A previsão para amanhã emitida ontem já existe hoje e serve para
+  a previsão atual.
+- Os dados ficam numa pasta própria, `data/raw/previsao_clima_rs/`, separada do clima
+  observado.
+
+**Por quê:** sem o plano do ONS, o modelo precisa de informação sobre o futuro que **não
+atrase** nem seja do próprio ONS. A previsão do tempo é pública, sai antes do fato e
+afeta a demanda (temperatura), a hidrologia (chuva) e a eólica (vento).
+
+**A conferir na primeira execução real:**
+
+- se a API aceitou `start_date`/`end_date`;
+- se `wind_speed_100m_previous_day3` veio preenchido. Se não veio, trocar por
+  `wind_speed_10m` em `VARIAVEIS_PREVISAO` no `config.py`.
