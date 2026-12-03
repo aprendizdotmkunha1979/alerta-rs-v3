@@ -1,0 +1,51 @@
+# Pipeline DVC — Alerta de início de período crítico (RS), V3
+#
+#   dvc repro                  refaz só as etapas cujas entradas mudaram
+#   dvc repro -f -s coletar    baixa dados novos (ONS + Open-Meteo); depois: dvc repro
+#   dvc metrics diff           compara os resultados com o último commit
+#
+# V3: um único cenário (48h, ONS com 48h de atraso, sem plano do ONS). Não há variáveis
+# de ambiente: os parâmetros ficam só no config.py.
+
+stages:
+  coletar:
+    cmd: >-
+      uv run python ingest.py &&
+      uv run python ingest_clima_hidro.py &&
+      uv run python ingest_previsao.py
+    deps:
+      - ingest.py
+      - ingest_clima_hidro.py
+      - ingest_previsao.py
+    outs:
+      - data/raw:
+          persist: true # os scripts só baixam o que mudou
+
+  features:
+    cmd: uv run python features.py
+    deps:
+      - data/raw
+      - features.py
+      - config.py
+    outs:
+      - data/processed/dataset_rs_alerta.csv
+      - data/processed/horas_recentes.csv
+      - data/processed/cleaning_history.json:
+          cache: false # fica no Git (auditoria da limpeza)
+
+  treinar:
+    cmd: uv run python train.py
+    deps:
+      - data/processed/dataset_rs_alerta.csv
+      - data/processed/cleaning_history.json
+      - train.py
+      - config.py
+    outs:
+      - models/modelo_alerta.joblib
+      - artifacts/comparativo.csv
+      - artifacts/validacao_oof.csv
+      - artifacts/faixas_produto.csv
+      - artifacts/confiabilidade_teste.png
+    metrics:
+      - models/alerta_metadata.json:
+          cache: false # fica no Git: dvc metrics diff compara rodadas

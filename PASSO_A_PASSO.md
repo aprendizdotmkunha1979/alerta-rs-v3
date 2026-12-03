@@ -211,3 +211,59 @@ antigo.
 1. Brier skill > 0 e Brier menor que o da regra calibrada;
 2. faixas bem separadas: "alta" acerta muito mais que "baixa";
 3. avisos falsos por mês no máximo iguais aos da regra.
+
+---
+
+## Passo 5 — Orquestração (DVC) e teste de fumaça
+
+**O que foi feito:**
+
+- **`dvc.yaml` linear**, com 3 etapas:
+  - `coletar`: os três `ingest*`;
+  - `features`;
+  - `treinar`: tem como métrica o `alerta_metadata.json`, então `dvc metrics diff`
+    compara rodadas.
+
+  Sem `foreach` de cenários e sem variáveis de ambiente.
+- **`testes/teste_fumaca.py`:** gera dados brutos **sintéticos** com a mesma estrutura do
+  ONS e do Open-Meteo, num mundo artificial em que o vento previsto antecipa o início. Em
+  seguida roda `features.py`, o teste de vazamento e `train.py`, e confere que o modelo
+  encontra o sinal. Tudo fica em `testes/tmp/`, que está fora do Git.
+
+**Resultado do teste de fumaça (03/12/2026):**
+
+| | Random Forest calibrado | Regra de proximidade calibrada |
+|---|---|---|
+| Brier (menor = melhor) | 0,04 | 0,22 |
+| Brier skill | +0,83 | −0,04 |
+| Avisos falsos/mês | 1,5 | 1,3 |
+
+| Faixa | % das horas | Acerto |
+|---|---|---|
+| baixa | 64% | 1% |
+| média | 8% | 29% |
+| alta | 29% | 94% |
+
+- O teste de vazamento passou e a previsão de vento ficou entre os atributos mais
+  importantes.
+- **Esses números não valem para os dados reais.** O mundo sintético foi construído para
+  ter sinal; o teste só prova que o código funciona de ponta a ponta.
+
+**Observação útil para o app:** na curva de confiabilidade, a faixa média foi otimista
+(previu ~46% e aconteceu 29%). É por isso que o app deve mostrar à UBS o **acerto medido
+da faixa**, e não a probabilidade bruta.
+
+**Como rodar:** `uv run python testes/teste_fumaca.py`, que leva cerca de 1–2 min e não
+precisa de internet.
+
+---
+
+## Próximos passos
+
+| # | Tarefa | Situação |
+|---|---|---|
+| 6 | Primeira coleta real (`ingest_previsao.py`) e conferência das colunas da API | pendente |
+| 7 | `features.py` + `train.py` nos dados reais; comparar com os 3 critérios do Passo 4 | pendente |
+| 8 | App: cartão com probabilidade, faixa e acerto histórico da faixa (ler `models/modelo_alerta.joblib`) | pendente |
+| 9 | Auditoria prospectiva diária (`auditoria/previsoes.csv`) | pendente |
+| 10 | Atualizar `CONTEXTO_EQUIPE.md`, fluxograma e slides | pendente |
