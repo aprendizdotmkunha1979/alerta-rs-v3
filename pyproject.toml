@@ -1,0 +1,31 @@
+[project]
+name = "rs-alerta-termico"
+version = "3.0.0"
+description = "Sistema Preditivo de Alerta Termelétrico e Saúde Respiratória (RS) — CBL RIA 26"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "joblib>=1.4",
+    "matplotlib>=3.9",
+    "mlflow>=3.1",
+    "numpy>=2.0",
+    "pandas>=2.2",
+    "requests>=2.32",
+    "scikit-learn>=1.5",
+    "skops>=0.10",
+    "streamlit>=1.50",
+]
+
+[dependency-groups]
+dev = ["ruff>=0.8"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM", "PD", "NPY", "RUF"]
+ignore = ["RUF001", "RUF002", "RUF003"]  # acentos/travessões em textos em português
+
+[tool.ruff.lint.isort]
+known-first-party = ["config", "ingest", "features", "train", "app_logica"]

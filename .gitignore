@@ -1,0 +1,47 @@
+# --- Python ---
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+
+# --- Ambiente (uv) ---
+.venv/
+.python-version.local
+
+# --- Ferramentas ---
+.ruff_cache/
+.pytest_cache/
+.ipynb_checkpoints/
+.dvc/tmp/
+.dvc/cache/
+
+# --- Dados (reprodutíveis via ingest*.py / features.py) ---
+data/raw/**
+data/processed/**
+!data/raw/.gitkeep
+!data/processed/.gitkeep
+!data/raw/ingestion_manifest.json
+!data/processed/cleaning_history.json
+*.part
+
+# --- Modelos e artefatos (rastreados no MLflow) ---
+models/*.joblib
+artifacts/
+mlruns/
+mlartifacts/
+mlflow.db
+
+# --- Teste de fumaça (dados sintéticos gerados em testes/tmp) ---
+testes/tmp/
+
+# --- Segredos ---
+.env
+.env.*
+.streamlit/secrets.toml
+
+# --- SO / editores ---
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
