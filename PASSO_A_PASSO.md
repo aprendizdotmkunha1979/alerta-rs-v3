@@ -102,3 +102,48 @@ afeta a demanda (temperatura), a hidrologia (chuva) e a eólica (vento).
 - se a API aceitou `start_date`/`end_date`;
 - se `wind_speed_100m_previous_day3` veio preenchido. Se não veio, trocar por
   `wind_speed_10m` em `VARIAVEIS_PREVISAO` no `config.py`.
+
+---
+
+## Passo 3 — Dataset (`features.py`) e teste de vazamento
+
+**O que foi feito em relação ao `features.py` da V2.4:**
+
+- **Saiu:**
+  - o plano do ONS e seu tratamento (`plano_sem_dado`, valor −1);
+  - o alvo antigo "estado em T+H";
+  - os sufixos de cenário nos nomes de arquivo.
+- **Alvo único:** `alvo_inicio_48h`. Nas horas **calmas**, vale 1 se a média real de 24h
+  passa do limiar em algum momento das próximas 48h. Nas horas já críticas fica vazio,
+  porque o modelo não treina nelas.
+- **Atraso de 48h fixo:**
+  - geração, CMO, carga, EAR e ENA entram com valor de t − 48h;
+  - clima observado e previsão do tempo não atrasam.
+- **Novos atributos de previsão** (`prev_*`), para 0–24h e 24–48h à frente:
+  - temperatura média prevista nos polos térmicos;
+  - chuva média prevista;
+  - vento a 100 m previsto nos polos eólicos.
+- **Previsão ausente** (antes de 2024): os atributos ficam vazios e
+  `previsao_sem_dado = 1`, sem derrubar a linha. O Random Forest aceita valores vazios.
+- **Calendário ampliado:**
+  - feriados e dias úteis dos **próximos 2 dias**, que já são conhecidos;
+  - sazonalidade contínua (seno e cosseno do dia do ano).
+- **Mantidos sem mudança:**
+  - tratamento por usina dos vazios;
+  - preenchimento só para frente e com limite;
+  - limiar calculado só no treino;
+  - purga de 168h;
+  - `cleaning_history.json`;
+  - `horas_recentes.csv` para a previsão atual.
+
+**Regra anti-vazamento da previsão do tempo:**
+
+- Na hora t, a janela (t, t+24h] usa a rodada de 2 dias antes. Cada hora τ dessa janela
+  foi prevista em τ − 48h ≤ **t − 24h**.
+- A janela (t+24h, t+48h] usa a rodada de 3 dias antes, também prevista até **t − 24h**.
+- A folga de 24h cobre o tempo de publicação de cada rodada.
+- Um `assert` em `atributos_previsao` impede configurar uma rodada mais recente que isso.
+
+**`teste_vazamento_previsao.py`:** altera, com valores aleatórios, todas as previsões que
+ainda não tinham sido publicadas em t e confere que os atributos de t não mudam. Depois
+altera uma previsão já publicada e confere que muda, para o teste não passar à toa.
