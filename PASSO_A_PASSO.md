@@ -147,3 +147,67 @@ afeta a demanda (temperatura), a hidrologia (chuva) e a eólica (vento).
 **`teste_vazamento_previsao.py`:** altera, com valores aleatórios, todas as previsões que
 ainda não tinham sido publicadas em t e confere que os atributos de t não mudam. Depois
 altera uma previsão já publicada e confere que muda, para o teste não passar à toa.
+
+---
+
+## Passo 4 — Modelo (`train.py`): Random Forest calibrado com faixas de confiança
+
+**O que foi feito:** um único `train.py` substitui o `train_mudancas.py` e o `train.py`
+antigo.
+
+**Candidatos comparados (todos calibrados da mesma forma):**
+
+| Candidato | Papel |
+|---|---|
+| Regra de proximidade (média de 24h atual) | referência sem ML |
+| Random Forest — janela completa / ponderada | **produto** (escolhe-se uma das duas) |
+| Regressão logística — completa / ponderada | só comparação (o problema é linear?) |
+
+**Protocolo (nenhuma escolha olha o teste):**
+
+1. **Previsões fora da amostra (OOF):** validação walk-forward em 6 blocos na metade final
+   do treino. Cada bloco é previsto por um modelo treinado só com o passado, com purga de
+   168h.
+2. **Calibração transferida:**
+   - no bloco k, o calibrador (regressão isotônica) é ajustado nos blocos 1 a k−1;
+   - o limiar de aviso (F1) é escolhido nos mesmos blocos;
+   - o resultado é avaliado no bloco k.
+3. **Seleção:** entre as janelas do Random Forest, vence o **menor Brier** médio desses
+   blocos. O Brier mede a qualidade da probabilidade, que agora é o produto.
+4. **Produto final:**
+   - Random Forest treinado em todo o treino;
+   - calibrador ajustado em todas as previsões OOF;
+   - limiar de aviso.
+5. **Teste, só para reportar:**
+   - Brier e Brier skill (ganho sobre prever sempre a taxa média);
+   - PR-AUC;
+   - curva de confiabilidade;
+   - avisos confirmados e avisos falsos por mês;
+   - antecedência;
+   - **tabela de faixas**.
+
+**Índice de confiança:**
+
+- Faixas fixadas **antes** de ver o teste: baixa (< 30%), média (30–60%), alta (≥ 60%).
+- Para cada faixa, o teste mede:
+  - **acerto**: % das horas da faixa em que o período crítico começou de fato em até 48h;
+  - quantos inícios reais tiveram a faixa nas 48h anteriores.
+- É esse acerto que a UBS vê ("quando dissemos ALTA, começou em X% das vezes").
+
+**Saídas:**
+
+| Arquivo | Conteúdo |
+|---|---|
+| `models/modelo_alerta.joblib` | modelo, calibrador, atributos, limiar de aviso, faixas com acerto (é o que o app vai ler) |
+| `models/alerta_metadata.json` | métricas do teste do produto e da regra (vai para o Git) |
+| `artifacts/comparativo.csv` | os 5 candidatos lado a lado |
+| `artifacts/faixas_produto.csv` | tabela de faixas do produto |
+| `artifacts/confiabilidade_teste.png` | curva de confiabilidade do produto e da regra |
+| `artifacts/importancias_*.csv` | importância dos atributos (mostra se a previsão do tempo pesa) |
+| MLflow | uma execução por candidato + `resumo_produto` |
+
+**Critérios para dizer que o ML vale a pena** (definidos antes de rodar nos dados reais):
+
+1. Brier skill > 0 e Brier menor que o da regra calibrada;
+2. faixas bem separadas: "alta" acerta muito mais que "baixa";
+3. avisos falsos por mês no máximo iguais aos da regra.
