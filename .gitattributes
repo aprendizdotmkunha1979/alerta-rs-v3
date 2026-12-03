@@ -1,0 +1,22 @@
+# Fim de linha igual para todos (Windows, macOS e Linux): LF no repositório.
+# Evita diffs gigantes quando alguém no Windows salva um arquivo com CRLF.
+* text=auto eol=lf
+
+*.py     text eol=lf
+*.md     text eol=lf
+*.toml   text eol=lf
+*.yaml   text eol=lf
+*.yml    text eol=lf
+*.json   text eol=lf
+*.csv    text eol=lf
+
+# Scripts do Windows precisam de CRLF
+*.bat    text eol=crlf
+*.ps1    text eol=crlf
+
+# Binários: nunca converter
+*.png    binary
+*.jpg    binary
+*.pdf    binary
+*.joblib binary
+*.xlsx   binary

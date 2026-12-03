@@ -31,7 +31,11 @@ uv run python train.py
 uv run mlflow ui
 ```
 
-Antes de cada commit: `uv run ruff check . && uv run ruff format .`
+Antes de cada commit: `uv run ruff check . && uv run ruff format .` (o pre-commit faz isso
+sozinho depois de `uv run pre-commit install`).
+
+**Como a equipe trabalha** (configuração da máquina, branches, pull requests, revisão e
+regras do GitHub): ver [`CONTRIBUTING.md`](CONTRIBUTING.md).
 
 ## Regras da equipe
 

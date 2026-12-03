@@ -258,12 +258,56 @@ precisa de internet.
 
 ---
 
+## Passo 6 — Equipe e padrão de Git/GitHub
+
+**Equipe:** Felipe, João, Juliano, Marina e Thirza. A divisão de tarefas por frente está na
+planilha *Divisão de tarefas da equipe — V3*:
+
+| Pessoa | Frente |
+|---|---|
+| Felipe | dados e coleta |
+| João | modelo e avaliação |
+| Juliano | app |
+| Marina | qualidade e auditoria |
+| Thirza | saúde, documentação e apresentação |
+
+**O que foi feito:** o padrão de trabalho passou a ficar **dentro do repositório**, para que
+quem clona já receba as mesmas regras.
+
+| Arquivo | Para que serve |
+|---|---|
+| `CONTRIBUTING.md` | configuração da máquina, primeiro uso, fluxo de branches e PRs, mensagens de commit e o que o dono do repositório configura no GitHub |
+| `.python-version` | todos usam o mesmo Python (3.12); o `uv` respeita sozinho |
+| `.gitattributes` | fim de linha LF para todos, o que evita diffs gigantes entre Windows e macOS |
+| `.editorconfig` | UTF-8, 4 espaços e sem espaços sobrando, em qualquer editor |
+| `.pre-commit-config.yaml` | a cada commit roda o Ruff **do próprio projeto** (mesma versão da CI) e barra arquivos acima de 500 KB, conflitos de merge e chaves privadas |
+| `.github/workflows/ci.yml` | em todo PR: `uv sync`, Ruff (lint e formatação) e o teste de fumaça completo |
+| `.github/pull_request_template.md` | checklist do projeto em todo PR (Ruff, fumaça, nada de dados, `config.py`, teste não usado em escolhas, vazamento, passo a passo) |
+
+- `pre-commit` entrou como dependência de desenvolvimento no `pyproject.toml`.
+- **Fluxo combinado:**
+  - `main` protegida;
+  - uma branch por tarefa (`primeironome/assunto`);
+  - pull request com 1 aprovação e CI passando;
+  - integração por *squash and merge*.
+
+**Ainda falta (no GitHub, pelo dono do repositório):**
+
+- criar o repositório e convidar os 4 colaboradores;
+- deixar só *squash merge*;
+- ativar o ruleset da `main`.
+
+A seção 7 do `CONTRIBUTING.md` traz o passo a passo. A CI não pôde ser testada aqui: a
+primeira execução no GitHub confirma.
+
+---
+
 ## Próximos passos
 
-| # | Tarefa | Situação |
-|---|---|---|
-| 6 | Primeira coleta real (`ingest_previsao.py`) e conferência das colunas da API | pendente |
-| 7 | `features.py` + `train.py` nos dados reais; comparar com os 3 critérios do Passo 4 | pendente |
-| 8 | App: cartão com probabilidade, faixa e acerto histórico da faixa (ler `models/modelo_alerta.joblib`) | pendente |
-| 9 | Auditoria prospectiva diária (`auditoria/previsoes.csv`) | pendente |
-| 10 | Atualizar `CONTEXTO_EQUIPE.md`, fluxograma e slides | pendente |
+| # | Tarefa | Responsável | Situação |
+|---|---|---|---|
+| 7 | Primeira coleta real (`ingest_previsao.py`) e conferência das colunas da API | Felipe | pendente |
+| 8 | `features.py` + `train.py` nos dados reais; comparar com os 3 critérios do Passo 4 | João | pendente |
+| 9 | App: cartão com probabilidade, faixa e acerto histórico da faixa (ler `models/modelo_alerta.joblib`) | Juliano | pendente |
+| 10 | Auditoria prospectiva diária (`auditoria/previsoes.csv`) | Marina | pendente |
+| 11 | Confirmar a previsão do tempo com os mentores; atualizar `CONTEXTO_EQUIPE.md`, fluxograma e slides | Thirza | pendente |

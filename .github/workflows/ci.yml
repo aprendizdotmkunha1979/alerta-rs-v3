@@ -1,0 +1,31 @@
+# Integração contínua: roda em todo pull request e em todo push na main.
+# Se falhar, o PR não pode ser integrado (ative a regra no GitHub, ver CONTRIBUTING.md).
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  qualidade:
+    name: Ruff + teste de fumaça
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Instalar uv
+        uses: astral-sh/setup-uv@v6
+
+      - name: Instalar dependências (versão do Python vem do .python-version)
+        run: uv sync
+
+      - name: Ruff (lint)
+        run: uv run ruff check .
+
+      - name: Ruff (formatação)
+        run: uv run ruff format --check .
+
+      - name: Teste de fumaça (pipeline inteiro em dados sintéticos + teste de vazamento)
+        run: uv run python testes/teste_fumaca.py

@@ -1,0 +1,30 @@
+# Checagens automáticas a cada `git commit`, na máquina de cada pessoa.
+# Instalar uma vez por clone:  uv run pre-commit install
+# Rodar em todos os arquivos:   uv run pre-commit run --all-files
+repos:
+  # Ruff do próprio projeto (mesma versão do uv.lock e da CI), não uma cópia à parte
+  - repo: local
+    hooks:
+      - id: ruff
+        name: ruff (lint)
+        entry: uv run ruff check --fix
+        language: system
+        types: [python]
+      - id: ruff-format
+        name: ruff (formatação)
+        entry: uv run ruff format
+        language: system
+        types: [python]
+
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v5.0.0
+    hooks:
+      - id: trailing-whitespace
+        exclude: \.md$
+      - id: end-of-file-fixer
+      - id: check-yaml
+      - id: check-toml
+      - id: check-merge-conflict
+      - id: check-added-large-files # barra arquivos > 500 KB (dados e modelos não vão para o Git)
+        args: [--maxkb=500]
+      - id: detect-private-key
