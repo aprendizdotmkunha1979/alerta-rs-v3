@@ -9,11 +9,15 @@ Garantias (inalteradas desde a V2):
 
 Mudanças V3 (simplificação):
   * sem o plano de despacho do ONS (vetado pelos mentores);
-  * um único cenário: dados do ONS com LATENCIA_H (48h) de atraso;
+  * um único cenário: dados do ONS com LATENCIA_H de atraso;
   * um único alvo: `alvo_inicio_48h` — está calmo agora; fica crítico em até 48h?
     (vazio nas horas que já estão críticas; o modelo só treina nas horas calmas);
   * atributos novos de previsão do tempo já emitida (Open-Meteo Previous Runs):
-    na hora t, só entram previsões publicadas até t - 24h (ver `atributos_previsao`).
+    na hora t, só entram previsões publicadas até t - 24h (ver `atributos_previsao`);
+  * camada de dispersão prevista (14/12): o índice de condições desfavoráveis à
+    dispersão calculado com a previsão do tempo, para 0–24h e 24–48h à frente
+    (colunas `disp_prev_*`). Mesma regra anti-vazamento. Não são atributos do modelo
+    de despacho: entram na decisão do aviso à UBS (app_logica.py).
 
 As horas finais, que ainda não têm o futuro conhecido, vão para
 `horas_recentes.csv`, só para a previsão do app.
@@ -32,6 +36,7 @@ from config import (
     CODIGOS_SUBSISTEMA_SUL,
     COL_ALVO,
     COL_ESTADO,
+    COL_ESTADO_REAL,
     COL_TEMPO,
     COLUNAS_FORA_DO_MODELO,
     COLUNAS_LAG,
@@ -40,8 +45,10 @@ from config import (
     DEFASAGEM_SERIES_DIARIAS,
     FRACAO_TREINO,
     GERACAO_DESLIGADA_MW,
+    HORAS_DESFAVORAVEIS_ALERTA,
     HORAS_RECENTES_PATH,
     HORIZONTE_H,
+    INDICE_DISPERSAO_DESFAVORAVEL,
     JANELA_AMPLITUDE_H,
     JANELA_ESTADO_H,
     JANELAS_MEDIA_H,
@@ -57,9 +64,13 @@ from config import (
     NOITE_INICIO_H,
     OFFSETS_PREVISAO_DIAS,
     PERCENTIL_ALVO,
+    POLOS_CLIMA,
+    POLOS_PREVISAO,
+    PREFIXO_DISPERSAO,
     PROCESSED_DIR,
     PURGA_H,
     RAW_DIR,
+    USINAS_ALVO,
     VENTO_FRACO_KMH,
 )
 
@@ -73,7 +84,7 @@ MAPA_FONTES_SUL = {
 }
 FONTES_NAO_FOSSEIS = set(MAPA_FONTES_SUL)
 COL_FOSSIL_SUL = "sul_termica_fossil_mw"
-COL_FOSSIL_RS = "rs_termica_fossil_mw"
+COL_ALVO_MW = "candiota_termica_mw"
 COLUNAS_GERACAO = [*MAPA_FONTES_SUL.values(), COL_FOSSIL_SUL]
 
 COLUNAS_DATA_CANDIDATAS = (
@@ -148,12 +159,8 @@ def consolidar_rs_fossil(rs: pd.DataFrame) -> tuple[pd.Series, dict]:
             "lacunas_longas": lacunas_longas,
         }
 
-    total = valores.sum(axis=1, skipna=False).rename(COL_FOSSIL_RS)
+    total = valores.sum(axis=1, skipna=False).rename(COL_ALVO_MW)
     return total, resumo
-
-
-def _coluna_usina(colunas: list[str]) -> str | None:
-    return next((c for c in ("nom_usina", "id_ons", "ceg") if c in colunas), None)
 
 
 def carregar_geracao_sul_e_rs() -> tuple[pd.DataFrame, dict]:
@@ -177,6 +184,7 @@ def carregar_geracao_sul_e_rs() -> tuple[pd.DataFrame, dict]:
     partes_sul, partes_rs = [], []
     total_linhas_brutas = total_nulos_imputados = linhas_sem_tipo = 0
     tipos_fossil: set[str] = set()
+    usinas_rs_fosseis: set[str] = set()
 
     for arq in arquivos:
         df_mes = pd.read_csv(arq, sep=";", usecols=lambda c: c in colunas_uteis)
@@ -197,16 +205,18 @@ def carregar_geracao_sul_e_rs() -> tuple[pd.DataFrame, dict]:
             df_sul.loc[df_sul["fonte"] == COL_FOSSIL_SUL, "nom_tipocombustivel"].unique()
         )
 
+        if "nom_usina" not in df_sul:
+            msg = f"{arq.name} sem a coluna nom_usina: não dá para isolar as usinas de Candiota."
+            raise ValueError(msg)
+        nome = df_sul["nom_usina"].astype(str).str.strip()
         mask_rs_fossil = (df_sul["id_estado"].astype(str).str.strip() == "RS") & (
             ~df_sul["nom_tipocombustivel"].isin(FONTES_NAO_FOSSEIS)
         )
-        col_usina = _coluna_usina(list(df_sul.columns))
-        rs = df_sul.loc[mask_rs_fossil, [COL_TEMPO, "val_geracao"]].copy()
-        rs["usina"] = (
-            df_sul.loc[mask_rs_fossil, col_usina].astype(str).str.strip()
-            if col_usina
-            else df_sul.loc[mask_rs_fossil, "nom_tipocombustivel"]
-        )
+        usinas_rs_fosseis |= set(nome[mask_rs_fossil])
+        # Alvo desde 11/12: só as usinas a carvão de Candiota (USINAS_ALVO no config.py)
+        mask_alvo = mask_rs_fossil & nome.str.upper().str.contains("|".join(USINAS_ALVO))
+        rs = df_sul.loc[mask_alvo, [COL_TEMPO, "val_geracao"]].copy()
+        rs["usina"] = nome[mask_alvo]
         partes_rs.append(rs)
 
         # Demais agregados do Sul: nulo vira 0 (efeito diluído em centenas de usinas)
@@ -227,10 +237,13 @@ def carregar_geracao_sul_e_rs() -> tuple[pd.DataFrame, dict]:
             df_geracao[col] = 0.0
 
     rs_todas = pd.concat(partes_rs, ignore_index=True)
+    if rs_todas.empty:
+        msg = f"Nenhuma usina com {USINAS_ALVO} no nome. Usinas fósseis do RS: {usinas_rs_fosseis}"
+        raise ValueError(msg)
     rs_total, resumo_usinas = consolidar_rs_fossil(rs_todas)
-    df_geracao[COL_FOSSIL_RS] = rs_total.reindex(df_geracao.index)
+    df_geracao[COL_ALVO_MW] = rs_total.reindex(df_geracao.index)
     fora = ~df_geracao.index.isin(rs_total.index)
-    df_geracao.loc[fora, COL_FOSSIL_RS] = 0.0
+    df_geracao.loc[fora, COL_ALVO_MW] = 0.0
 
     df_geracao.index.name = COL_TEMPO
     df_geracao = df_geracao.reset_index()
@@ -240,12 +253,14 @@ def carregar_geracao_sul_e_rs() -> tuple[pd.DataFrame, dict]:
         "linhas_brutas_brasil": total_linhas_brutas,
         "valores_nulos_imputados_zero_sul": total_nulos_imputados,
         "valores_nulos_usinas_fosseis_rs": int(rs_todas["val_geracao"].isna().sum()),
-        "horas_rs_fossil_incompletas_marcadas_nan": int(df_geracao[COL_FOSSIL_RS].isna().sum()),
+        "horas_rs_fossil_incompletas_marcadas_nan": int(df_geracao[COL_ALVO_MW].isna().sum()),
         "tratamento_vazios_rs_por_usina": resumo_usinas,
         "linhas_sul_sem_tipo_combustivel_descartadas": linhas_sem_tipo,
         "tipos_combustivel_classificados_como_fossil": sorted(tipos_fossil),
         "horas_consolidadas_sul_rs": len(df_geracao),
-        "escopo_rs_termica_fossil": "soma de todas as usinas fósseis com id_estado=RS",
+        "escopo_alvo": f"usinas fósseis do RS com {list(USINAS_ALVO)} no nome (Candiota)",
+        "usinas_alvo": sorted(set(rs_todas["usina"])),
+        "usinas_rs_fosseis_fora_do_alvo": sorted(usinas_rs_fosseis - set(rs_todas["usina"])),
     }
     return df_geracao, stats
 
@@ -318,8 +333,13 @@ def carregar_serie_diaria_sul(pasta: str, prefixo: str) -> pd.DataFrame:
 
 # ------------------------------------------------------------------------ clima
 def carregar_clima_rs() -> tuple[pd.DataFrame, dict]:
-    """Clima OBSERVADO de Candiota e Canoas em grade horária contínua."""
-    arquivos = sorted((RAW_DIR / "clima_rs").glob("*.csv"))
+    """Clima OBSERVADO dos polos de POLOS_CLIMA (desde 11/12, só Candiota), grade contínua.
+
+    Os arquivos têm o polo no nome (clima_horario_<polo>.csv e clima_recente_<polo>.csv).
+    """
+    arquivos = sorted(
+        a for a in (RAW_DIR / "clima_rs").glob("*.csv") if a.stem.rsplit("_", 1)[-1] in POLOS_CLIMA
+    )
     if not arquivos:
         msg = "Nenhum CSV encontrado em data/raw/clima_rs."
         raise FileNotFoundError(msg)
@@ -354,22 +374,32 @@ def carregar_clima_rs() -> tuple[pd.DataFrame, dict]:
     return clima.reset_index(), stats
 
 
-def adicionar_indice_dispersao(df: pd.DataFrame) -> pd.DataFrame:
-    """Índice heurístico 0-3 de condições atmosféricas desfavoráveis à dispersão."""
-    temp = df["rs_temp_media_c"]
-    janela = JANELA_AMPLITUDE_H
-    df["rs_amplitude_termica_24h"] = (
-        temp.rolling(janela, min_periods=janela).max()
-        - temp.rolling(janela, min_periods=janela).min()
-    )
+def indice_dispersao(
+    vento_kmh: pd.Series, temp_c: pd.Series, hora: pd.Series
+) -> tuple[pd.Series, pd.Series]:
+    """Índice heurístico 0-3 de condições desfavoráveis à dispersão (1 ponto cada):
+    vento fraco, amplitude térmica alta nas últimas 24h e janela noturna. Devolve o
+    índice e a amplitude.
 
-    hora = df[COL_TEMPO].dt.hour
-    vento_fraco = (df["rs_vento_medio_kmh"] < VENTO_FRACO_KMH).astype(int)
-    alta_amplitude = (df["rs_amplitude_termica_24h"] > AMPLITUDE_ALTA_C).astype(int)
+    Usado igual para o clima observado e para a previsão, para os dois serem comparáveis.
+    A amplitude olha só para trás (horas <= τ), então não puxa nada do futuro de τ.
+    """
+    j = JANELA_AMPLITUDE_H
+    amplitude = temp_c.rolling(j, min_periods=j).max() - temp_c.rolling(j, min_periods=j).min()
+    vento_fraco = (vento_kmh < VENTO_FRACO_KMH).astype(int)
+    alta_amplitude = (amplitude > AMPLITUDE_ALTA_C).astype(int)
     noturno = ((hora >= NOITE_INICIO_H) | (hora <= NOITE_FIM_H)).astype(int)
+    valido = vento_kmh.notna() & amplitude.notna()
+    return (vento_fraco + alta_amplitude + noturno).where(valido), amplitude
 
-    valido = df["rs_vento_medio_kmh"].notna() & df["rs_amplitude_termica_24h"].notna()
-    df["rs_indice_inversao_termica"] = (vento_fraco + alta_amplitude + noturno).where(valido)
+
+def adicionar_indice_dispersao(df: pd.DataFrame) -> pd.DataFrame:
+    """Índice heurístico 0-3 OBSERVADO (clima de agora em Candiota)."""
+    indice, amplitude = indice_dispersao(
+        df["rs_vento_medio_kmh"], df["rs_temp_media_c"], df[COL_TEMPO].dt.hour
+    )
+    df["rs_amplitude_termica_24h"] = amplitude
+    df["rs_indice_inversao_termica"] = indice
     return df
 
 
@@ -379,6 +409,7 @@ SERIES_PREVISAO = {
     "temp_termico_c": ("temperature_2m", "termico"),
     "chuva_mm_h": ("precipitation", None),
     "vento100_eolico_kmh": ("wind_speed_100m", "eolico"),
+    "vento10_termico_kmh": ("wind_speed_10m", "termico"),  # dispersão (14/12)
 }
 
 
@@ -388,7 +419,12 @@ def carregar_previsao_clima() -> tuple[pd.DataFrame | None, dict]:
     Devolve uma coluna por série e rodada, ex.: `temp_termico_c_d2` = temperatura média
     dos polos térmicos prevista 2 dias antes da hora a que se refere.
     """
-    arquivos = sorted((RAW_DIR / "previsao_clima_rs").glob("previsao_*.csv"))
+    # Só os polos do config.py (um previsao_canoas.csv antigo na pasta é ignorado)
+    arquivos = sorted(
+        a
+        for a in (RAW_DIR / "previsao_clima_rs").glob("previsao_*.csv")
+        if a.stem.removeprefix("previsao_") in POLOS_PREVISAO
+    )
     if not arquivos:
         print("  [Aviso] Sem previsões em data/raw/previsao_clima_rs: rode ingest_previsao.py.")
         return None, {"previsao_usada": False}
@@ -415,11 +451,34 @@ def carregar_previsao_clima() -> tuple[pd.DataFrame | None, dict]:
             c: round(float(previsao[c].isna().mean()) * 100, 1) for c in previsao.columns
         },
     }
+    if not any(c.startswith("vento10_termico_kmh_d") for c in previsao.columns):
+        print(
+            "  [Aviso] A previsão não tem wind_speed_10m: a dispersão prevista fica vazia. "
+            "Rode o ingest_previsao.py de novo."
+        )
     return previsao, stats
+
+
+def indice_dispersao_previsto(previsao: pd.DataFrame, n: int) -> pd.Series | None:
+    """Índice 0-3 previsto para cada hora τ pela rodada de n dias antes (None se faltar).
+
+    Cada valor usa só a rodada n nas horas <= τ (amplitude olha para trás), todas emitidas
+    até τ - 24n: a mesma garantia dos outros atributos de previsão.
+    """
+    temp = previsao.get(f"temp_termico_c_d{n}")
+    vento = previsao.get(f"vento10_termico_kmh_d{n}")
+    if temp is None or vento is None:
+        return None
+    indice, _ = indice_dispersao(vento, temp, pd.Series(previsao.index.hour, index=previsao.index))
+    return indice
 
 
 def atributos_previsao(previsao: pd.DataFrame) -> pd.DataFrame:
     """Média prevista para as janelas (t, t+24] e (t+24, t+48], indexada pela hora t.
+
+    Também calcula a camada de dispersão prevista em cada janela:
+        disp_prev_horas_*: horas com índice previsto >= INDICE_DISPERSAO_DESFAVORAVEL;
+        disp_prev_max_*:   índice máximo previsto.
 
     Regra anti-vazamento: a janela que termina em t+b usa a rodada de N dias antes; a
     hora τ <= t+b foi prevista em τ - 24N <= t + b - 24N. Exigimos t + b - 24N <= t - 24
@@ -427,16 +486,55 @@ def atributos_previsao(previsao: pd.DataFrame) -> pd.DataFrame:
     """
     assert previsao.index.to_series().diff().dropna().eq(pd.Timedelta(hours=1)).all()
     saida = pd.DataFrame(index=previsao.index)
-    for nome in SERIES_PREVISAO:
-        for (a, b), n in zip(JANELAS_PREVISAO_H, OFFSETS_PREVISAO_DIAS, strict=True):
-            assert b - 24 * n <= -FOLGA_PUBLICACAO_PREVISAO_H, "previsão ainda não publicada"
+    for (a, b), n in zip(JANELAS_PREVISAO_H, OFFSETS_PREVISAO_DIAS, strict=True):
+        assert b - 24 * n <= -FOLGA_PUBLICACAO_PREVISAO_H, "previsão ainda não publicada"
+        largura = b - a
+        minimo = int(largura * 0.75)
+        for nome in SERIES_PREVISAO:
             serie = previsao.get(f"{nome}_d{n}")
             if serie is None:
                 continue
-            largura = b - a
-            media = serie.rolling(largura, min_periods=int(largura * 0.75)).mean()
+            media = serie.rolling(largura, min_periods=minimo).mean()
             saida[f"{PREFIXO_PREVISAO}{nome}_{a}a{b}h"] = media.shift(-b)  # (t+a, t+b]
+
+        indice = indice_dispersao_previsto(previsao, n)
+        if indice is None:
+            continue
+        desfavoravel = (indice >= INDICE_DISPERSAO_DESFAVORAVEL).astype(float).where(indice.notna())
+        # média x largura: com alguma hora faltando, estima as horas da janela inteira
+        horas = desfavoravel.rolling(largura, min_periods=minimo).mean() * largura
+        saida[f"{PREFIXO_DISPERSAO}horas_{a}a{b}h"] = horas.round().shift(-b)
+        maximo = indice.rolling(largura, min_periods=minimo).max()
+        saida[f"{PREFIXO_DISPERSAO}max_{a}a{b}h"] = maximo.shift(-b)
     return saida.reset_index()
+
+
+def concordancia_dispersao(previsao: pd.DataFrame, observado: pd.DataFrame) -> dict:
+    """Quanto o índice PREVISTO (rodada de 2 dias antes) concorda com o OBSERVADO na mesma hora.
+
+    Não valida a concentração de poluentes (não há medição pública horária em Candiota),
+    mas mostra se a previsão do tempo antecipa as condições que o índice observado marca.
+    """
+    indice = indice_dispersao_previsto(previsao, OFFSETS_PREVISAO_DIAS[0])
+    if indice is None:
+        return {"disponivel": False}
+    obs = observado.set_index(COL_TEMPO)["rs_indice_inversao_termica"]
+    par = pd.DataFrame({"previsto": indice, "observado": obs}).dropna()
+    if par.empty:
+        return {"disponivel": False}
+    corte = INDICE_DISPERSAO_DESFAVORAVEL
+    prev_d, obs_d = par["previsto"] >= corte, par["observado"] >= corte
+    acertos = int((prev_d & obs_d).sum())
+    return {
+        "disponivel": True,
+        "rodada_dias_antes": OFFSETS_PREVISAO_DIAS[0],
+        "horas_comparadas": len(par),
+        "pct_horas_desfavoraveis_observadas": round(float(obs_d.mean()) * 100, 1),
+        "concordancia_pct": round(float((prev_d == obs_d).mean()) * 100, 1),
+        "sensibilidade_pct": round(acertos / max(int(obs_d.sum()), 1) * 100, 1),
+        "precisao_pct": round(acertos / max(int(prev_d.sum()), 1) * 100, 1),
+        "indice_igual_pct": round(float((par["previsto"] == par["observado"]).mean()) * 100, 1),
+    }
 
 
 # -------------------------------------------------------------------- calendário
@@ -516,11 +614,11 @@ def construir_features(df: pd.DataFrame, latencia: int) -> pd.DataFrame:
         "Grade horária não contínua: shift()/lags não corresponderiam a horas reais."
     )
 
-    df["_geracao_obs"] = df[COL_FOSSIL_RS]  # série real, só para o limiar e o alvo
+    df["_geracao_obs"] = df[COL_ALVO_MW]  # série real, só para o limiar e o alvo
 
     if latencia > 0:
         # Tudo que vem do ONS chega atrasado; clima observado e previsão não.
-        colunas_ons = [c for c in (COL_FOSSIL_RS, "sul_cmo_r_mwh", *COLUNAS_GERACAO) if c in df] + [
+        colunas_ons = [c for c in (COL_ALVO_MW, "sul_cmo_r_mwh", *COLUNAS_GERACAO) if c in df] + [
             c for c in df.columns if c.startswith(("sul_carga_", "sul_ear_", "sul_ena_"))
         ]
         for col in colunas_ons:
@@ -538,13 +636,11 @@ def construir_features(df: pd.DataFrame, latencia: int) -> pd.DataFrame:
             df[f"{col}_media_{janela}h"] = df[col].rolling(janela, min_periods=janela).mean()
 
     # Tendência da térmica do RS (árvores não calculam diferenças sozinhas)
-    gen = df[COL_FOSSIL_RS]
+    gen = df[COL_ALVO_MW]
     media_estado = gen.rolling(JANELA_ESTADO_H, min_periods=JANELA_ESTADO_H).mean()
-    df[f"{COL_FOSSIL_RS}_delta_6h"] = gen - gen.shift(6)
-    df[f"{COL_FOSSIL_RS}_delta_24h"] = gen - gen.shift(24)
-    df[f"{COL_FOSSIL_RS}_media_{JANELA_ESTADO_H}h_delta_24h"] = media_estado - media_estado.shift(
-        24
-    )
+    df[f"{COL_ALVO_MW}_delta_6h"] = gen - gen.shift(6)
+    df[f"{COL_ALVO_MW}_delta_24h"] = gen - gen.shift(24)
+    df[f"{COL_ALVO_MW}_media_{JANELA_ESTADO_H}h_delta_24h"] = media_estado - media_estado.shift(24)
     return df
 
 
@@ -561,10 +657,13 @@ def calcular_estado_e_alvo(grade: pd.DataFrame, limiar: float) -> pd.DataFrame:
     O estado atual vem da série como observada (com o atraso do ONS); o futuro vem da
     série real. Alvo (só horas calmas): o estado real fica crítico em (t, t+48h]?
     Nas horas já críticas o alvo fica vazio.
+
+    Também devolve o estado real em t (COL_ESTADO_REAL), usado só pelo train.py para
+    contar os inícios reais do teste. Não é atributo (ver COLUNAS_FORA_DO_MODELO).
     """
     j = JANELA_ESTADO_H
     media_real = grade["_geracao_obs"].rolling(j, min_periods=j).mean()
-    media_obs = grade[COL_FOSSIL_RS].rolling(j, min_periods=j).mean()
+    media_obs = grade[COL_ALVO_MW].rolling(j, min_periods=j).mean()
     estado_real = (media_real > limiar).astype(float).where(media_real.notna())
     estado_obs = (media_obs > limiar).astype(float).where(media_obs.notna())
 
@@ -578,6 +677,7 @@ def calcular_estado_e_alvo(grade: pd.DataFrame, limiar: float) -> pd.DataFrame:
         {
             COL_TEMPO: grade[COL_TEMPO],
             COL_ESTADO: estado_obs,
+            COL_ESTADO_REAL: estado_real,
             "horas_no_estado_atual": horas_no_estado,
             COL_ALVO: alvo,
             "_janela_futura_completa": futuro.notna(),
@@ -599,6 +699,29 @@ def resumir_alvo(df: pd.DataFrame) -> dict:
     return resumo
 
 
+def resumir_dispersao(df: pd.DataFrame) -> dict:
+    """% das horas (com previsão) em que a dispersão prevista para 48h foi desfavorável."""
+    cols = [f"{PREFIXO_DISPERSAO}horas_{a}a{b}h" for a, b in JANELAS_PREVISAO_H]
+    if not all(c in df for c in cols):
+        return {"disponivel": False}
+    horas = df[cols]
+    com_previsao = horas.notna().all(axis=1)
+    desfavoravel = (horas >= HORAS_DESFAVORAVEIS_ALERTA).any(axis=1)
+    critico = df[COL_ESTADO] == 1
+    return {
+        "disponivel": True,
+        "horas_com_dispersao_prevista": int(com_previsao.sum()),
+        "pct_desfavoravel": round(float(desfavoravel[com_previsao].mean()) * 100, 1)
+        if com_previsao.any()
+        else None,
+        "pct_desfavoravel_em_periodo_critico": round(
+            float(desfavoravel[com_previsao & critico].mean()) * 100, 1
+        )
+        if (com_previsao & critico).any()
+        else None,
+    }
+
+
 def auditar_nulos(df: pd.DataFrame) -> dict:
     """Explica as linhas que o dropna vai remover, agrupando lags/médias na coluna base."""
     nulos = df.isna()
@@ -606,7 +729,7 @@ def auditar_nulos(df: pd.DataFrame) -> dict:
 
     def origem(col: str) -> str:
         if col == "_geracao_obs":
-            return COL_FOSSIL_RS
+            return COL_ALVO_MW
         for marcador in ("_lag_", "_media_"):
             if marcador in col:
                 return col.split(marcador)[0]
@@ -684,7 +807,7 @@ def executar_pipeline(latencia: int = LATENCIA_H) -> None:
         "ena_subsistema": carregar_serie_diaria_sul("ena_subsistema", "sul_ena"),
     }
 
-    print("4/6 Clima observado (Candiota e Canoas)...")
+    print(f"4/6 Clima observado ({', '.join(POLOS_CLIMA)})...")
     df_clima, stats_clima = carregar_clima_rs()
     stats.update(stats_clima)
 
@@ -697,6 +820,14 @@ def executar_pipeline(latencia: int = LATENCIA_H) -> None:
     # além do último dado publicado (até a hora atual), sem nenhum valor do futuro.
     fim = min(df_base[COL_TEMPO].max() + pd.Timedelta(hours=latencia), df_clima[COL_TEMPO].max())
     stats["fim_geracao_ons"] = str(df_base[COL_TEMPO].max())
+    atraso_agora = pd.Timestamp.now().floor("h") - df_base[COL_TEMPO].max()
+    stats["atraso_ons_medido_h"] = round(atraso_agora.total_seconds() / 3600, 1)
+    if atraso_agora > pd.Timedelta(hours=latencia):
+        print(
+            f"  [Aviso] O ONS está {stats['atraso_ons_medido_h']:.0f}h atrasado, mais que "
+            f"LATENCIA_H = {latencia}h: a previsão atual vai parar antes de agora. Rode o "
+            "ingest.py ou aumente LATENCIA_H no config.py."
+        )
     stats["fim_clima"] = str(df_clima[COL_TEMPO].max())
     grade = pd.DataFrame({COL_TEMPO: pd.date_range(inicio, fim, freq="h")})
 
@@ -713,7 +844,7 @@ def executar_pipeline(latencia: int = LATENCIA_H) -> None:
     df_m = df_m.drop(columns=["data_referencia"])
 
     stats["horas_na_grade"] = len(df_m)
-    stats["horas_sem_registro_de_geracao"] = int(df_m[COL_FOSSIL_RS].isna().sum())
+    stats["horas_sem_registro_de_geracao"] = int(df_m[COL_ALVO_MW].isna().sum())
 
     vazias = [c for c in df_m.columns if df_m[c].isna().all()]
 
@@ -727,25 +858,29 @@ def executar_pipeline(latencia: int = LATENCIA_H) -> None:
     df_m = df_m.drop(columns=vazias + constantes)
     colunas_diarias = [c for c in colunas_diarias if c in df_m]
 
-    horarias = [c for c in df_m.columns if c not in {COL_TEMPO, COL_FOSSIL_RS, *colunas_diarias}]
+    horarias = [c for c in df_m.columns if c not in {COL_TEMPO, COL_ALVO_MW, *colunas_diarias}]
     preenchidos = preencher_com_limite(df_m, horarias, colunas_diarias)
 
     print(f"6/6 Atributos e alvo de início em até {HORIZONTE_H}h (limiar só no treino)...")
     df_f = construir_features(df_m, latencia)
 
     # Previsão: pode faltar (antes de jan/2024): fica NaN + indicador, sem derrubar a linha.
+    # A camada de dispersão (disp_prev_*) segue a mesma regra.
     colunas_previsao: list[str] = []
+    concordancia = {"disponivel": False}
     if previsao is not None:
         df_f = df_f.merge(atributos_previsao(previsao), on=COL_TEMPO, how="left")
-        colunas_previsao = [c for c in df_f.columns if c.startswith(PREFIXO_PREVISAO)]
-        df_f[COL_SEM_PREVISAO] = df_f[colunas_previsao].isna().any(axis=1).astype(int)
-        colunas_previsao.append(COL_SEM_PREVISAO)
+        colunas_prev = [c for c in df_f.columns if c.startswith(PREFIXO_PREVISAO)]
+        df_f[COL_SEM_PREVISAO] = df_f[colunas_prev].isna().any(axis=1).astype(int)
+        colunas_disp = [c for c in df_f.columns if c.startswith(PREFIXO_DISPERSAO)]
+        colunas_previsao = [*colunas_prev, COL_SEM_PREVISAO, *colunas_disp]
+        concordancia = concordancia_dispersao(previsao, df_f)
     obrigatorias = [c for c in df_f.columns if c not in colunas_previsao]
 
     linhas_antes = len(df_f)
     auditoria_nulos = auditar_nulos(df_f[obrigatorias])
     antes_dropna = df_f.copy()  # horas recentes (sem futuro) vão para a previsão do app
-    grade = df_f[[COL_TEMPO, "_geracao_obs", COL_FOSSIL_RS]].copy()
+    grade = df_f[[COL_TEMPO, "_geracao_obs", COL_ALVO_MW]].copy()
     df_f = df_f.dropna(subset=obrigatorias).reset_index(drop=True)
     df_f, limiar, info_split = definir_limiar_e_conjuntos(df_f)
     df_f["rs_indice_inversao_termica"] = df_f["rs_indice_inversao_termica"].astype(int)
@@ -764,7 +899,12 @@ def executar_pipeline(latencia: int = LATENCIA_H) -> None:
     info_split["inicio_teste"] = str(df_f.loc[df_f["conjunto"] == "teste", COL_TEMPO].min())
 
     features_modelo = [c for c in df_f.columns if c not in COLUNAS_FORA_DO_MODELO]
-    checar = [c for c in df_f.columns if c not in {*colunas_previsao, COL_ALVO}]
+    assert COL_ESTADO_REAL not in features_modelo, "estado real não pode ser atributo"
+    assert not any(c.startswith(PREFIXO_DISPERSAO) for c in features_modelo), (
+        "a camada de dispersão não é atributo do modelo de despacho"
+    )
+    # O estado real pode faltar (lacuna na geração real): só a contagem de eventos usa.
+    checar = [c for c in df_f.columns if c not in {*colunas_previsao, COL_ALVO, COL_ESTADO_REAL}]
     assert df_f[checar].isna().sum().sum() == 0, "Dataset final contém nulos."
     assert df_f.loc[df_f[COL_ESTADO] == 0, COL_ALVO].notna().all(), "Hora calma sem alvo."
 
@@ -790,6 +930,8 @@ def executar_pipeline(latencia: int = LATENCIA_H) -> None:
             "lags_h": list(LAGS_H),
             "plano_ons": "não usado (vetado pelos mentores)",
             "previsao_tempo_folga_publicacao_h": FOLGA_PUBLICACAO_PREVISAO_H,
+            "dispersao_indice_desfavoravel": INDICE_DISPERSAO_DESFAVORAVEL,
+            "dispersao_horas_desfavoraveis_alerta": HORAS_DESFAVORAVEIS_ALERTA,
         },
         "valores_preenchidos_ffill_por_coluna": preenchidos,
         "colunas_removidas_100pct_vazias": vazias,
@@ -813,6 +955,8 @@ def executar_pipeline(latencia: int = LATENCIA_H) -> None:
             float((df_f.get(COL_SEM_PREVISAO, pd.Series(1, index=df_f.index)) == 0).mean()) * 100,
             1,
         ),
+        "dispersao_prevista": resumir_dispersao(df_f),
+        "dispersao_prevista_vs_observada": concordancia,
         "horas_recentes_previsao": info_recentes,
         "n_features_modelo": len(features_modelo),
         "features_modelo": features_modelo,
@@ -830,6 +974,18 @@ def executar_pipeline(latencia: int = LATENCIA_H) -> None:
         f"teste {resumo['teste']['pct_inicio']}%"
     )
     print(f"Horas com previsão do tempo: {historico['horas_com_previsao_tempo_pct']}%")
+    disp = historico["dispersao_prevista"]
+    if disp.get("disponivel"):
+        print(
+            f"Dispersão prevista desfavorável: {disp['pct_desfavoravel']}% das horas com "
+            f"previsão ({disp['pct_desfavoravel_em_periodo_critico']}% no período crítico)"
+        )
+    if concordancia.get("disponivel"):
+        print(
+            f"Índice previsto x observado (hora desfavorável): concordância "
+            f"{concordancia['concordancia_pct']}%, sensibilidade "
+            f"{concordancia['sensibilidade_pct']}%, precisão {concordancia['precisao_pct']}%"
+        )
     print(
         f"Horas recentes para o app: {info_recentes['horas']} "
         f"({info_recentes['inicio']} a {info_recentes['fim']})"

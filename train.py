@@ -5,8 +5,10 @@ Resposta: probabilidade CALIBRADA + faixa (baixa / média / alta) + taxa de acer
 histórica da faixa.
 
 Modelos:
-    random_forest (produto)   -> escolhido entre as janelas "completo" e "ponderado";
-    regressao_logistica       -> só comparação (o problema é linear?);
+    logistica_enxuta (produto) -> 5 variáveis fixadas no config.py; janela "completo" ou
+                                  "ponderado" escolhida pela validação;
+    random_forest             -> comparação (todos os atributos);
+    regressao_logistica       -> comparação (todos os atributos);
     proximidade               -> regra sem ML: quanto mais perto do limiar está a média
                                  de 24h, maior o risco. Também é calibrada, para a
                                  comparação ser justa.
@@ -16,7 +18,7 @@ Protocolo (nenhuma escolha olha o teste):
        prevê o bloco seguinte -> previsões "fora da amostra" (OOF), como em produção.
     2. Calibração transferida: na dobra k, o calibrador é ajustado nas dobras 1..k-1 e
        aplicado na k. A seleção da janela usa o Brier médio dessas dobras.
-    3. Produto final: Random Forest treinado em todo o treino + calibrador ajustado em
+    3. Produto final: logística enxuta treinada em todo o treino + calibrador ajustado em
        todas as previsões OOF + limiar de aviso (F1 nas OOF calibradas).
     4. Teste: Brier, curva de confiabilidade, taxa de acerto por faixa, avisos/mês.
 
@@ -25,6 +27,7 @@ Protocolo (nenhuma escolha olha o teste):
 
 import json
 import logging
+from statistics import NormalDist
 
 import joblib
 import matplotlib
@@ -35,7 +38,6 @@ import pandas as pd
 from sklearn.base import clone
 from sklearn.ensemble import RandomForestClassifier
 from sklearn.impute import SimpleImputer
-from sklearn.isotonic import IsotonicRegression
 from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import (
     average_precision_score,
@@ -48,12 +50,18 @@ from sklearn.metrics import (
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import StandardScaler
 
+from calibracao import Calibrador, RegraProximidade, escore_modelo, faixa_de
 from config import (
     AGRUPAR_AVISOS_H,
     ARTIFACTS_DIR,
+    ATRIBUTOS_ENXUTOS,
+    BOOTSTRAP_BLOCO_DIAS,
+    BOOTSTRAP_NIVEL,
+    BOOTSTRAP_SORTEIOS,
     CLEANING_HISTORY_PATH,
     COL_ALVO,
     COL_ESTADO,
+    COL_ESTADO_REAL,
     COL_TEMPO,
     COLUNAS_FORA_DO_MODELO,
     DATASET_PATH,
@@ -65,10 +73,11 @@ from config import (
     LATENCIA_H,
     MEIA_VIDA_PESO_DIAS,
     METADADOS_PATH,
-    METODO_CALIBRACAO,
+    METODOS_CALIBRACAO,
     MODELO_PATH,
     MODELS_DIR,
     N_DOBRAS_VALIDACAO,
+    PREFIXO_ENA_ENXUTO,
     PURGA_H,
     SEMENTE,
 )
@@ -78,8 +87,7 @@ import matplotlib.pyplot as plt
 
 logging.getLogger("mlflow").setLevel(logging.WARNING)
 
-COL_MEDIA_ESTADO = f"rs_termica_fossil_mw_media_{JANELA_ESTADO_H}h"
-MODELO_PRODUTO = "random_forest"
+COL_MEDIA_ESTADO = f"candiota_termica_mw_media_{JANELA_ESTADO_H}h"
 JANELAS_TREINO = ("completo", "ponderado")
 MIN_LINHAS_TREINO = 500
 
@@ -95,6 +103,15 @@ def criar_modelos() -> dict:
             class_weight="balanced",
             random_state=SEMENTE,
             n_jobs=-1,
+        ),
+        # Produto: poucas variáveis fixadas no config.py; sem class_weight (a calibração
+        # transforma o escore em probabilidade depois)
+        "logistica_enxuta": Pipeline(
+            [
+                ("imputar", SimpleImputer(strategy="median")),
+                ("padronizar", StandardScaler()),
+                ("modelo", LogisticRegression(C=1.0, max_iter=5000, random_state=SEMENTE)),
+            ]
         ),
         "regressao_logistica": Pipeline(
             [
@@ -134,51 +151,31 @@ def ajustar(modelo_base, df: pd.DataFrame, features: list[str], janela: str):
     return modelo
 
 
+def atributos_enxutos(features: list[str]) -> list[str]:
+    """Variáveis do produto (config.py) + uma coluna de ENA, só entre as disponíveis."""
+    escolhidos = [c for c in ATRIBUTOS_ENXUTOS if c in features]
+    faltando = sorted(set(ATRIBUTOS_ENXUTOS) - set(escolhidos))
+    if faltando:
+        print(f"  [Aviso] atributos do produto ausentes no dataset: {faltando}")
+    ena = [c for c in features if c.startswith(PREFIXO_ENA_ENXUTO)]
+    ena_bruta = [c for c in ena if "bruta" in c]
+    if ena_bruta or ena:
+        escolhidos.append((ena_bruta or ena)[0])
+    return escolhidos
+
+
 def escore_proximidade(df: pd.DataFrame) -> np.ndarray:
     """Regra de referência: média de 24h atual (quanto maior, mais perto do limiar)."""
     return df[COL_MEDIA_ESTADO].to_numpy(dtype=float)
 
 
 # ------------------------------------------------------------------ calibração
-class Calibrador:
-    """Transforma um escore (probabilidade do modelo ou MW da regra) em probabilidade."""
-
-    def __init__(self, metodo: str = METODO_CALIBRACAO):
-        self.metodo = metodo
-
-    def fit(self, escore: np.ndarray, y: np.ndarray) -> "Calibrador":
-        escore, y = np.asarray(escore, dtype=float), np.asarray(y, dtype=int)
-        if self.metodo == "isotonica":
-            self._modelo = IsotonicRegression(y_min=0.0, y_max=1.0, out_of_bounds="clip")
-            self._modelo.fit(escore, y)
-        elif self.metodo == "sigmoide":
-            self._centro, self._escala = float(np.mean(escore)), float(np.std(escore) or 1.0)
-            self._modelo = LogisticRegression(C=1e6, max_iter=1000)
-            self._modelo.fit(((escore - self._centro) / self._escala).reshape(-1, 1), y)
-        else:
-            msg = f"METODO_CALIBRACAO desconhecido: {self.metodo}"
-            raise ValueError(msg)
-        return self
-
-    def predict(self, escore: np.ndarray) -> np.ndarray:
-        escore = np.asarray(escore, dtype=float)
-        if self.metodo == "isotonica":
-            return self._modelo.predict(escore)
-        x = ((escore - self._centro) / self._escala).reshape(-1, 1)
-        return self._modelo.predict_proba(x)[:, 1]
-
-
+# Calibrador e faixa_de ficam em calibracao.py (o app precisa abrir o joblib).
 def escolher_limiar_aviso(y: np.ndarray, prob: np.ndarray) -> float:
     """Limiar de probabilidade que maximiza F1 (com ~50% de positivos, F2 alertava sempre)."""
     precisao, recall, limiares = precision_recall_curve(y, prob)
     f1 = 2 * precisao[:-1] * recall[:-1] / np.clip(precisao[:-1] + recall[:-1], 1e-12, None)
     return float(limiares[int(np.argmax(f1))]) if len(limiares) else 0.5
-
-
-def faixa_de(prob: np.ndarray) -> np.ndarray:
-    nomes = np.array([nome for nome, _ in FAIXAS_CONFIANCA])
-    cortes = np.array([corte for _, corte in FAIXAS_CONFIANCA][1:])
-    return nomes[np.searchsorted(cortes, np.asarray(prob), side="right")]
 
 
 # ------------------------------------------------------------------------ dados
@@ -188,9 +185,13 @@ def carregar_dados() -> tuple[pd.DataFrame, list[str], dict]:
         msg = "Dataset de versão antiga: rode `uv run python features.py` (V3)."
         raise ValueError(msg)
     df = pd.read_csv(DATASET_PATH, parse_dates=[COL_TEMPO]).sort_values(COL_TEMPO)
+    if COL_ESTADO_REAL not in df:
+        msg = f"Dataset sem `{COL_ESTADO_REAL}`: rode `uv run python features.py` de novo."
+        raise ValueError(msg)
     features = [
         c for c in historico["features_modelo"] if c in df and c not in COLUNAS_FORA_DO_MODELO
     ]
+    assert COL_ESTADO_REAL not in features, "estado real não pode ser atributo"
     return df.reset_index(drop=True), features, historico
 
 
@@ -242,14 +243,14 @@ def previsoes_oof(
     return pd.concat(partes, ignore_index=True)
 
 
-def avaliar_oof(oof: pd.DataFrame) -> dict:
+def avaliar_oof(oof: pd.DataFrame, metodo: str) -> dict:
     """Calibração e limiar transferidos: dobra k usa só o que foi aprendido em 1..k-1."""
     linhas = []
     for k in sorted(oof["dobra"].unique()):
         passado, atual = oof[oof["dobra"] < k], oof[oof["dobra"] == k]
         if passado["y"].nunique() < 2 or atual["y"].nunique() < 2:
             continue
-        cal = Calibrador().fit(passado["escore"], passado["y"])
+        cal = Calibrador(metodo).fit(passado["escore"], passado["y"])
         limiar = escolher_limiar_aviso(passado["y"], cal.predict(passado["escore"]))
         prob = cal.predict(atual["escore"])
         linhas.append(
@@ -269,10 +270,24 @@ def avaliar_oof(oof: pd.DataFrame) -> dict:
     return {"dobras": linhas, **pd.DataFrame(linhas).drop(columns="dobra").mean().to_dict()}
 
 
+def escolher_calibracao(oof: pd.DataFrame) -> tuple[str, dict, dict[str, float]]:
+    """Testa os métodos de calibração na validação e fica com o de menor Brier médio."""
+    cvs = {m: avaliar_oof(oof, m) for m in METODOS_CALIBRACAO}
+    metodo = min(cvs, key=lambda m: cvs[m]["brier"])
+    return metodo, cvs[metodo], {m: cv["brier"] for m, cv in cvs.items()}
+
+
 # --------------------------------------------------------------------- métricas
-def eventos_de_inicio(df: pd.DataFrame) -> pd.DatetimeIndex:
-    """Horas em que o estado observado passa de calmo para crítico (hora a hora contígua)."""
-    serie = df.set_index(COL_TEMPO)[COL_ESTADO]
+def eventos_de_inicio(df: pd.DataFrame, coluna: str = COL_ESTADO_REAL) -> pd.DatetimeIndex:
+    """Horas em que o estado REAL passa de calmo para crítico (hora a hora contígua).
+
+    Usa o estado real, e não o conhecido: com 48h de atraso do ONS, o estado conhecido só
+    vira crítico 48h depois do início de verdade. Contar pelo conhecido empurrava os
+    eventos 48h para a frente e inflava avisos confirmados e antecedência (até V3 de
+    04/12 a antecedência mediana saía sempre 48h). Horas com estado real vazio não
+    geram evento.
+    """
+    serie = df.set_index(COL_TEMPO)[coluna]
     contigua = serie.index.to_series().diff() == pd.Timedelta(hours=1)
     mudou = (serie.shift(1) == 0) & (serie == 1) & contigua
     return serie.index[mudou.to_numpy()]
@@ -304,6 +319,7 @@ def metricas_avisos(
         "avisos_emitidos": n_avisos,
         "avisos_confirmados": confirmados,
         "avisos_confirmados_pct": confirmados / n_avisos if n_avisos else float("nan"),
+        "avisos_confirmados_ic": intervalo_wilson(confirmados, n_avisos),
         "avisos_falsos_por_mes": (n_avisos - confirmados) / meses,
         "eventos": len(eventos),
         "eventos_avisados": avisados,
@@ -355,15 +371,75 @@ def curva_confiabilidade(y: np.ndarray, prob: np.ndarray, n: int = 10) -> pd.Dat
     )
 
 
+def intervalo_wilson(acertos: int, total: int, nivel: float = BOOTSTRAP_NIVEL) -> list[float]:
+    """Intervalo de Wilson para uma proporção (ex.: avisos confirmados / emitidos)."""
+    if total == 0:
+        return [float("nan"), float("nan")]
+    z = NormalDist().inv_cdf(0.5 + nivel / 2)
+    p = acertos / total
+    centro = (p + z**2 / (2 * total)) / (1 + z**2 / total)
+    meia = z * np.sqrt(p * (1 - p) / total + z**2 / (4 * total**2)) / (1 + z**2 / total)
+    return [float(centro - meia), float(centro + meia)]
+
+
+def intervalos_bootstrap(
+    teste_calmo: pd.DataFrame, prob_produto: np.ndarray, prob_regra: np.ndarray
+) -> dict:
+    """Intervalos de 90% no teste, reamostrando blocos de 7 dias com reposição.
+
+    `prob_regra` é a probabilidade do candidato de comparação (a regra, ou o melhor dos
+    outros quando o produto é a própria regra); a chave `brier_regra` foi mantida.
+
+    Horas vizinhas não são independentes: sortear horas soltas daria intervalos estreitos
+    demais. Sorteando semanas inteiras, a incerteza reflete os poucos episódios do teste.
+    """
+    y = teste_calmo[COL_ALVO].to_numpy(dtype=int)
+    tempos = teste_calmo[COL_TEMPO]
+    bloco = ((tempos - tempos.min()).dt.days // BOOTSTRAP_BLOCO_DIAS).to_numpy()
+    indices = [np.flatnonzero(bloco == b) for b in np.unique(bloco)]
+    faixas = faixa_de(prob_produto)
+    rng = np.random.default_rng(SEMENTE)
+
+    linhas = []
+    for _ in range(BOOTSTRAP_SORTEIOS):
+        escolhidos = rng.integers(0, len(indices), len(indices))
+        idx = np.concatenate([indices[i] for i in escolhidos])
+        ys = y[idx]
+        linha = {
+            "brier_produto": np.mean((prob_produto[idx] - ys) ** 2),
+            "brier_regra": np.mean((prob_regra[idx] - ys) ** 2),
+        }
+        for nome, _ in FAIXAS_CONFIANCA:
+            m = faixas[idx] == nome
+            linha[f"acerto_{nome}"] = ys[m].mean() if m.any() else np.nan
+        linhas.append(linha)
+    sorteios = pd.DataFrame(linhas)
+    sorteios["diferenca_brier"] = sorteios["brier_produto"] - sorteios["brier_regra"]
+
+    q = [(1 - BOOTSTRAP_NIVEL) / 2, 1 - (1 - BOOTSTRAP_NIVEL) / 2]
+    return {
+        "nivel": BOOTSTRAP_NIVEL,
+        "bloco_dias": BOOTSTRAP_BLOCO_DIAS,
+        "blocos": len(indices),
+        **{c: [float(v) for v in sorteios[c].quantile(q)] for c in sorteios.columns},
+        # fração dos sorteios em que o modelo teve Brier menor que a regra
+        "prob_produto_melhor_que_regra": float((sorteios["diferenca_brier"] < 0).mean()),
+    }
+
+
 def avaliar_teste(teste_calmo: pd.DataFrame, prob: np.ndarray, limiar: float, eventos) -> dict:
     y = teste_calmo[COL_ALVO].to_numpy(dtype=int)
     base = float(y.mean())
     brier = brier_score_loss(y, prob)
+    # Com 48h de atraso, parte das horas "calmas" já está crítica de verdade (o período
+    # começou e o ONS ainda não publicou). Nessas horas o alvo é 1 quase de graça.
+    ja_critico = teste_calmo[COL_ESTADO_REAL].to_numpy() == 1
     return {
         "brier": brier,
         "brier_skill": 1 - brier / brier_score_loss(y, np.full(len(y), base)),
         "pr_auc": average_precision_score(y, prob),
         "pct_inicio": base,
+        "positivos_ja_criticos_pct": float(ja_critico[y == 1].mean()) if y.any() else np.nan,
         **metricas_avisos(teste_calmo[COL_TEMPO], y, prob >= limiar, eventos),
     }
 
@@ -429,24 +505,27 @@ def executar() -> None:
 
     mlflow.set_experiment(EXPERIMENTO_MLFLOW)
     modelos = criar_modelos()
-    candidatos = [("proximidade", None, None)] + [
-        (f"{nome}__{janela}", modelo, janela)
+    enxutos = atributos_enxutos(features)
+    print(f"Logística enxuta: {', '.join(enxutos)}")
+    candidatos = [("proximidade", None, None, [COL_MEDIA_ESTADO])] + [
+        (f"{nome}__{janela}", modelo, janela, enxutos if nome == "logistica_enxuta" else features)
         for nome, modelo in modelos.items()
         for janela in JANELAS_TREINO
     ]
 
     resultados, oofs, curvas = [], [], {}
-    for nome, modelo_base, janela in candidatos:
-        oof = previsoes_oof(modelo_base, treino, features, janela)
-        cv = avaliar_oof(oof)
-        calibrador = Calibrador().fit(oof["escore"], oof["y"])
+    for nome, modelo_base, janela, atributos in candidatos:
+        oof = previsoes_oof(modelo_base, treino, atributos, janela)
+        metodo, cv, cv_por_metodo = escolher_calibracao(oof)
+        calibrador = Calibrador(metodo).fit(oof["escore"], oof["y"])
         limiar = escolher_limiar_aviso(oof["y"], calibrador.predict(oof["escore"]))
 
         if modelo_base is None:
-            modelo, escore = None, escore_proximidade(teste_calmo)
+            modelo = RegraProximidade(COL_MEDIA_ESTADO)
+            escore = escore_modelo(modelo, teste_calmo)
         else:
-            modelo = ajustar(modelo_base, calmas(treino), features, janela)
-            escore = modelo.predict_proba(teste_calmo[features])[:, 1]
+            modelo = ajustar(modelo_base, calmas(treino), atributos, janela)
+            escore = modelo.predict_proba(teste_calmo[atributos])[:, 1]
         prob = calibrador.predict(escore)
         m = avaliar_teste(teste_calmo, prob, limiar, eventos)
         faixas = tabela_faixas(
@@ -459,16 +538,17 @@ def executar() -> None:
                 {
                     "modelo": nome.split("__")[0],
                     "janela_treino": janela or "-",
-                    "calibracao": METODO_CALIBRACAO,
+                    "calibracao": metodo,
                     "limiar_aviso": round(limiar, 4),
                     "horizonte_h": HORIZONTE_H,
                     "latencia_ons_h": LATENCIA_H,
                     "limiar_mw": limiar_mw,
-                    "n_atributos": len(features) if modelo is not None else 1,
+                    "n_atributos": len(atributos),
                 }
             )
             logar_metricas(m, "teste_")
             logar_metricas({k: v for k, v in cv.items() if k != "dobras"}, "cv_")
+            logar_metricas({f"brier_{m}": b for m, b in cv_por_metodo.items()}, "cv_")
             caminho_faixas = ARTIFACTS_DIR / f"faixas_{nome}.csv"
             ARTIFACTS_DIR.mkdir(parents=True, exist_ok=True)
             faixas.to_csv(caminho_faixas, index=False)
@@ -476,9 +556,15 @@ def executar() -> None:
             if hasattr(modelo, "feature_importances_"):
                 caminho_imp = ARTIFACTS_DIR / f"importancias_{nome}.csv"
                 pd.Series(
-                    modelo.feature_importances_, index=features, name="importancia"
+                    modelo.feature_importances_, index=atributos, name="importancia"
                 ).sort_values(ascending=False).to_csv(caminho_imp, index_label="atributo")
                 mlflow.log_artifact(str(caminho_imp))
+            if isinstance(modelo, Pipeline):
+                caminho_coef = ARTIFACTS_DIR / f"coeficientes_{nome}.csv"
+                pd.Series(
+                    modelo.steps[-1][1].coef_[0], index=atributos, name="coeficiente_padronizado"
+                ).sort_values(key=abs, ascending=False).to_csv(caminho_coef, index_label="atributo")
+                mlflow.log_artifact(str(caminho_coef))
             if modelo is not None:
                 registrar_modelo_mlflow(modelo)
 
@@ -486,26 +572,46 @@ def executar() -> None:
             {
                 "nome": nome,
                 "modelo": modelo,
+                "atributos": atributos,
                 "calibrador": calibrador,
+                "calibracao": metodo,
+                "cv_brier_por_metodo": cv_por_metodo,
                 "limiar": limiar,
                 "cv": cv,
                 "teste": m,
                 "faixas": faixas,
+                "prob": prob,
             }
         )
         oofs.append(oof.assign(combinacao=nome))
         print(
-            f"  {nome:<32} CV Brier {cv['brier']:.3f} (ref {cv['brier_referencia']:.3f}) "
+            f"  {nome:<32} {metodo[:4]} CV Brier {cv['brier']:.3f} "
+            f"(ref {cv['brier_referencia']:.3f}) "
             f"PR-AUC {cv['pr_auc']:.2f} || teste: Brier {m['brier']:.3f} "
             f"skill {m['brier_skill']:+.2f} | avisos {m['avisos_confirmados']}/"
             f"{m['avisos_emitidos']}, {m['avisos_falsos_por_mes']:.1f} falsos/mês"
         )
 
-    # Seleção só com o treino: entre as janelas do Random Forest, menor Brier transferido
-    rf = [r for r in resultados if r["nome"].startswith(MODELO_PRODUTO)]
-    melhor = min(rf, key=lambda r: (r["cv"]["brier"], -r["cv"]["pr_auc"]))
+    # Seleção só com o treino: o produto é o candidato de menor Brier na validação, entre
+    # TODOS (regra incluída). A comparação mostrada é a regra; se o produto for a própria
+    # regra, a comparação é o melhor dos outros candidatos na validação.
+    def criterio(r):
+        return (r["cv"]["brier"], -r["cv"]["pr_auc"])
+
+    melhor = min(resultados, key=criterio)
     regra = resultados[0]
-    print(f"\n-> Selecionado (sem olhar o teste): {melhor['nome']}")
+    comparacao = (
+        regra
+        if melhor is not regra
+        else min([r for r in resultados if r is not regra], key=criterio)
+    )
+    print(
+        f"\n-> Selecionado (sem olhar o teste): {melhor['nome']}, calibração "
+        f"{melhor['calibracao']} (CV Brier: "
+        + ", ".join(f"{k} {v:.3f}" for k, v in melhor["cv_brier_por_metodo"].items())
+        + ")"
+    )
+    intervalos = intervalos_bootstrap(teste_calmo, melhor["prob"], comparacao["prob"])
 
     # Artefatos
     ARTIFACTS_DIR.mkdir(parents=True, exist_ok=True)
@@ -515,7 +621,9 @@ def executar() -> None:
             {
                 "combinacao": r["nome"],
                 "selecionado": r is melhor,
+                "calibracao": r["calibracao"],
                 **{f"cv_{k}": v for k, v in r["cv"].items() if k != "dobras"},
+                **{f"cv_brier_{k}": v for k, v in r["cv_brier_por_metodo"].items()},
                 "limiar_aviso": r["limiar"],
                 **{f"teste_{k}": v for k, v in r["teste"].items()},
             }
@@ -526,8 +634,8 @@ def executar() -> None:
     melhor["faixas"].to_csv(ARTIFACTS_DIR / "faixas_produto.csv", index=False)
     grafico = grafico_confiabilidade(
         {
-            "Random Forest (produto)": curvas[melhor["nome"]],
-            "Regra de proximidade": curvas["proximidade"],
+            f"{melhor['nome']} (produto)": curvas[melhor["nome"]],
+            comparacao["nome"]: curvas[comparacao["nome"]],
         }
     )
     with mlflow.start_run(run_name="resumo_produto"):
@@ -548,8 +656,9 @@ def executar() -> None:
         {
             "modelo": melhor["modelo"],
             "calibrador": melhor["calibrador"],
+            "calibracao": melhor["calibracao"],
             "nome": melhor["nome"],
-            "features": features,
+            "features": melhor["atributos"],
             "limiar_aviso": melhor["limiar"],
             "faixas": faixas_app,
             "limiar_mw": limiar_mw,
@@ -562,11 +671,16 @@ def executar() -> None:
     metadados = {
         "selecionado": melhor["nome"],
         "criterio_selecao": "menor Brier médio na validação walk-forward (calibração transferida)",
-        "calibracao": METODO_CALIBRACAO,
+        "calibracao": melhor["calibracao"],
+        "cv_brier_por_calibracao": melhor["cv_brier_por_metodo"],
         "limiar_aviso": melhor["limiar"],
         "cv": melhor["cv"],
         "teste": melhor["teste"],
+        "intervalos_teste": intervalos,
         "faixas_teste": faixas_app,
+        "comparacao_nome": comparacao["nome"],
+        "comparacao_teste": comparacao["teste"],
+        "comparacao_faixas_teste": comparacao["faixas"].to_dict("records"),
         "proximidade_teste": regra["teste"],
         "proximidade_faixas_teste": regra["faixas"].to_dict("records"),
     }
@@ -574,9 +688,9 @@ def executar() -> None:
         json.dumps(metadados, indent=2, ensure_ascii=False, default=float), encoding="utf-8"
     )
 
-    t, p = melhor["teste"], regra["teste"]
-    print("\n=== TESTE: Random Forest calibrado vs. regra de proximidade calibrada ===")
-    print(f"{'':<24}{'RF':>10}{'regra':>10}")
+    t, p = melhor["teste"], comparacao["teste"]
+    print(f"\n=== TESTE: produto ({melhor['nome']}) vs. comparação ({comparacao['nome']}) ===")
+    print(f"{'':<24}{'produto':>10}{'comparação':>12}")
     for chave, rotulo in (
         ("brier", "Brier (menor = melhor)"),
         ("brier_skill", "Brier skill"),
@@ -585,7 +699,33 @@ def executar() -> None:
         ("avisos_falsos_por_mes", "Avisos falsos/mês"),
         ("antecedencia_mediana_h", "Antecedência (h)"),
     ):
-        print(f"{rotulo:<24}{t[chave]:>10.2f}{p[chave]:>10.2f}")
+        print(f"{rotulo:<24}{t[chave]:>10.2f}{p[chave]:>12.2f}")
+    ic = intervalos
+    print(
+        f"\nIntervalos de {ic['nivel']:.0%} (teste reamostrado em {ic['blocos']} blocos de "
+        f"{ic['bloco_dias']} dias):"
+    )
+    print(
+        f"  Brier produto {ic['brier_produto'][0]:.3f}–{ic['brier_produto'][1]:.3f} | comparação "
+        f"{ic['brier_regra'][0]:.3f}–{ic['brier_regra'][1]:.3f} | produto − comparação "
+        f"{ic['diferenca_brier'][0]:+.3f} a {ic['diferenca_brier'][1]:+.3f} "
+        f"(produto melhor em {ic['prob_produto_melhor_que_regra']:.0%} dos sorteios)"
+    )
+    for nome, _ in FAIXAS_CONFIANCA:
+        a, b = ic[f"acerto_{nome}"]
+        texto = "sem horas no teste" if pd.isna(a) else f"{a:.0%}–{b:.0%}"
+        print(f"  Acerto da faixa {nome}: {texto}")
+    for rotulo, r in (("produto", t), ("comparação", p)):
+        a, b = r["avisos_confirmados_ic"]
+        print(
+            f"  Avisos confirmados {rotulo}: {r['avisos_confirmados']}/{r['avisos_emitidos']} "
+            f"({a:.0%}–{b:.0%})"
+        )
+    print(
+        f"\nInícios reais no teste: {t['eventos']} (contados pelo estado real, sem o atraso). "
+        f"{t['positivos_ja_criticos_pct']:.0%} das horas calmas com alvo = 1 já estavam "
+        "críticas de verdade (início ainda não publicado pelo ONS)."
+    )
     print("\nFaixas de confiança do produto (teste):")
     print(melhor["faixas"].to_string(index=False, float_format=lambda v: f"{v:.2f}"))
     print(f"\nModelo: {MODELO_PATH} | Metadados: {METADADOS_PATH} | Gráfico: {grafico}")
