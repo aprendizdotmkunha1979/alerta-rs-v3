@@ -302,12 +302,601 @@ primeira execução no GitHub confirma.
 
 ---
 
+## Passo 7 — App lê `models/modelo_alerta.joblib` (tarefa 9, 04/12/2026)
+
+**O que foi feito:**
+
+- **O app lê o joblib direto.** `preparar_app.py` e a pasta `app_data/` saíram: o
+  `app_logica.py` abre o pacote do `train.py`, aplica o Random Forest e o calibrador às
+  horas de teste e às recentes e monta a linha do tempo. O Streamlit guarda o resultado em
+  cache e recalcula sozinho quando o joblib ou os CSVs mudam.
+- **Cartão novo para a UBS:** nível (crítico / alerta de início em até 48h / sem alerta) +
+  **índice de confiança** (baixa / média / alta) + **acerto medido da faixa no teste**, em
+  vez da probabilidade bruta como número principal.
+- **Páginas:** Previsão atual, Simulação, Linha do tempo (com a probabilidade hora a hora),
+  Auditoria (com acerto por faixa daqui para a frente) e Sobre o modelo (faixas, RF × regra
+  de proximidade, critérios do Passo 4, curva de confiabilidade, importâncias e limitações).
+  O plano do ONS e o pré-alerta de 48h por regra saíram da tela.
+- **`calibracao.py` (novo):** o `Calibrador` e `faixa_de` saíram do `train.py`. Motivo: o
+  `train.py` roda como script, e uma classe definida nele vai para o joblib como
+  `__main__.Calibrador`, que o app não consegue abrir. O app ainda abre joblibs antigos.
+- **`registrar_previsao.py` (novo, substitui o `preparar_app.py`):** confere modelo × dados ×
+  `alerta_metadata.json` e grava a previsão atual em `auditoria/previsoes.csv` (colunas
+  novas: probabilidade, faixa, limiar de aviso, previsão do tempo disponível).
+- **Conferência com o treino:** o app recalcula o Brier do teste com o joblib e o dataset
+  atuais e compara com o `alerta_metadata.json` (e o nome do modelo e o limiar em MWmed).
+  Se não bater, avisa em todas as páginas e o `registrar_previsao.py` para.
+- **Teste de fumaça:** ganhou a etapa 4, que abre o joblib como o app e exige o mesmo Brier.
+  Resultado em 04/12: Brier skill +0,83, 5.050 horas no app (48 recentes), conferência ok.
+  O `train.py` também foi rodado como script e o joblib aberto em outro processo.
+- `pyproject.toml`: `calibracao` em `known-first-party`.
+
+**Não testado aqui:** a renderização no navegador (o Streamlit não estava instalado no
+ambiente). As cinco páginas foram executadas com um Streamlit simulado, o que pega erros de
+dados e de lógica, mas não de layout. **Juliano:** abrir com `uv run streamlit run app.py`
+e conferir visualmente.
+
+**Observação para o João:** o `train.py` conta os inícios do teste pelo estado **conhecido**
+(com 48h de atraso), enquanto o alvo usa o estado real. Isso empurra os eventos 48h para a
+frente e pode inflar avisos confirmados e antecedência na tabela do teste (no fumaça, a
+antecedência mediana deu exatamente 48h). Brier e faixas não são afetados. A Linha do tempo
+do app usa o estado real. *(Corrigido no Passo 8.)*
+
+---
+
+## Passo 8 — Revisão do código e contagem de avisos pelo estado real (11/12/2026)
+
+**Correção principal (`features.py`, `train.py`, `config.py`):**
+
+- O `features.py` grava uma coluna nova, `estado_critico_real`: o estado na hora t pela
+  média de 24h **sem** o atraso do ONS.
+- A coluna está em `COLUNAS_FORA_DO_MODELO` (na hora t ela ainda não foi publicada; usá-la
+  como atributo seria vazamento). Há `assert` no `features.py` e no `train.py`.
+- `train.eventos_de_inicio` conta os inícios do teste por essa coluna. Antes contava pelo
+  estado conhecido, e cada evento aparecia exatamente 48h depois do início de verdade.
+- Métrica nova no teste: `positivos_ja_criticos_pct`, a fração das horas calmas com alvo 1
+  em que o período **já tinha começado de verdade** (o ONS ainda não tinha publicado).
+- O `train.py` recusa um dataset sem `estado_critico_real` e pede para rodar o
+  `features.py` de novo.
+
+**Teste de fumaça (11/12):** passou. Ganhou duas conferências: os eventos do `train.py` são
+os do estado real (deslocados 48h em relação aos do estado conhecido) e o estado real não
+aparece entre os atributos.
+
+| | Antes (estado conhecido) | Depois (estado real) |
+|---|---|---|
+| Inícios no teste | 14 | 14 (os mesmos, 48h antes) |
+| Avisos confirmados (RF) | 14/24 | 14/24 |
+| Faixa baixa antes de um início | 7 de 14 | 3 de 14 |
+| Faixa média antes de um início | 9 de 14 | 12 de 14 |
+| Horas calmas com alvo 1 já críticas de verdade | — | 44% |
+
+No sintético os avisos não mudaram porque o modelo fica em alerta por muitas horas seguidas;
+nos dados reais a diferença pode aparecer. A antecedência mediana continua 48h no sintético
+porque a métrica tem esse teto (mede até 48h antes do início) e o modelo avisa cedo.
+
+**App (`app.py`):** a legenda da Linha do tempo agora explica que o `train.py` é mais rígido
+(só confirma o aviso se o período começou depois do início do aviso) e o botão "Próximo aviso"
+usa `AGRUPAR_AVISOS_H` do `config.py` em vez de 12 fixo. As cinco páginas foram abertas no
+testador do Streamlit (`streamlit.testing`) com os dados do fumaça: nenhuma exceção, e os
+botões da Simulação funcionam. O layout ainda precisa ser visto no navegador.
+
+**Revisão do código (achados sem correção, para a equipe decidir):**
+
+| Achado | Onde | Sugestão |
+|---|---|---|
+| O alvo mistura antecipação com atraso de publicação (44% no fumaça) | `features.calcular_estado_e_alvo` | Apresentar como "período crítico em curso ou começando em até 48h"; ou, numa V3.1, treinar só nas horas em que o estado real também é calmo |
+| Calibrador ajustado em previsões de modelos com menos dados que o modelo final | `train.executar` | Conferir a curva de confiabilidade nos dados reais; se ficar fora da diagonal, testar `sigmoide` decidindo pelo `cv_brier` |
+| Colunas constantes são removidas olhando o período inteiro, incluindo o teste | `features.executar_pipeline` | Efeito desprezível; para ser rigoroso, decidir só com o treino |
+| Séries diárias do ONS com +1 dia e mais 48h de atraso (efetivo ~72h) | `features.construir_features` | Conservador, sem vazamento; conferir se é o atraso real da carga/EAR/ENA |
+| `python-dateutil` usado no `features.py` sem estar no `pyproject.toml` | `pyproject.toml` | Adicionado como dependência explícita |
+| `pd.Timestamp.now()` usa o fuso do servidor | `app.painel` | Rodando no Streamlit Cloud (UTC), o aviso de dados atrasados erra 3h |
+| `ingest_previsao.py` pede `end_date` 2 dias no futuro | `ingest_previsao.baixar_polo` | Conferir na primeira coleta real (tarefa 7) |
+
+---
+
+## Passo 9 — Primeira rodada real e mitigações (11/12/2026)
+
+### 9a. Coleta e primeira rodada nos dados reais (tarefas 7 e 8)
+
+- Os dados brutos do ONS e do clima foram copiados da V2.4 (com `cp -Rp`, para manter as
+  datas) e atualizados com `ingest.py` e `ingest_clima_hidro.py`.
+- `ingest_previsao.py` estourava o tempo da API pedindo um ano por vez. Passou a baixar
+  **mês a mês**, com retentativas e retomada (meses fechados ficam em
+  `data/raw/previsao_clima_rs/blocos/`). Coleta completa nos 4 polos; vento a 100 m
+  preenchido; `teste_vazamento_previsao.py`: sem vazamento.
+- `features.py`: 33.795 horas, 74 atributos, limiar 632,8 MWmed, 72% das horas com previsão
+  do tempo. Horas calmas com início em 48h: 15,8% no treino e 25,0% no teste.
+
+**Resultado no teste (04/03 a 07/12/2026, 18 inícios reais, atraso de 48h, isotônica):**
+
+| | Random Forest (selecionado) | Regra de proximidade |
+|---|---|---|
+| Brier (menor = melhor) | 0,144 (skill +0,23) | **0,120** (skill +0,36) |
+| PR-AUC | 0,69 | 0,68 |
+| Avisos confirmados | 10/41 (24%) | 9/29 (31%) |
+| Avisos falsos/mês | 3,4 | **2,2** |
+| Antecedência mediana | 27h | 29,5h |
+
+| Faixa | % das horas | Acerto | Inícios com a faixa nas 48h antes |
+|---|---|---|---|
+| baixa | 48% | 10% | 4 de 18 |
+| média | 30% | 11% | 6 de 18 |
+| alta | 22% | 77% | 8 de 18 |
+
+- **Nenhum dos três critérios passou.** Na validação o Random Forest venceu a regra por
+  pouco (Brier 0,196 × 0,201); no teste, a regra foi melhor.
+- **64% das horas calmas com alvo 1 já estavam críticas de verdade.** O acerto da faixa alta
+  vem principalmente de períodos que já tinham começado sem o ONS publicar.
+- A faixa média ficou mal calibrada (prevê 43%, acontece 11%).
+- Com a contagem antiga (estado conhecido), os avisos confirmados davam 41% (RF) e 59%
+  (regra): a correção do Passo 8 mudou bastante o retrato.
+- A regressão logística teve 10/21 avisos confirmados e 1,2 falso/mês, mas Brier pior
+  (0,182). Não foi escolhida: trocar agora seria escolher olhando o teste.
+
+### 9b. Mitigações (decididas depois de ver o teste)
+
+Atenção: estas mudanças vieram **depois** de ver o teste de 9a. Para não escolher olhando o
+teste, cada escolha é feita pela validação dentro do treino ou por um fato medido nas
+fontes. A avaliação limpa daqui para a frente é a **auditoria diária**.
+
+| Mudança | Arquivo | Como foi decidida |
+|---|---|---|
+| Atraso do ONS de 48h para **36h** | `config.py` | Fato medido: 36h em 02/12 e 35h em 11/12 |
+| Aviso quando o atraso real passa de `LATENCIA_H` | `features.py` | Proteção: a previsão atual pararia antes de agora |
+| Calibração **isotônica ou sigmoide**, por candidato | `train.py`, `config.py` | Menor Brier médio na validação walk-forward |
+| **Intervalos de 90%** no teste (blocos de 7 dias) e Wilson para avisos confirmados | `train.py` | Só para reportar: não mudam nenhuma escolha |
+| Rótulos legíveis para ENA, EAR, carga e clima no app | `app_logica.py`, `app.py` | Interface |
+| App mostra o método de calibração e os intervalos | `app.py` | Interface |
+
+**Teste de fumaça (11/12):** passou com as mudanças; as cinco páginas do app abriram sem
+erro no testador do Streamlit. No sintético a sigmoide empatou com a isotônica na validação
+(0,058) e foi escolhida.
+
+### 9c. Segunda rodada real (11/12/2026, com o 9b)
+
+Atraso de 36h; a validação escolheu a calibração **sigmoide** para o Random Forest completo
+(CV Brier 0,165 contra 0,179 da isotônica). Mesmo teste: 04/03 a 07/12/2026, 18 inícios.
+
+| | Random Forest | Regra de proximidade | Intervalo de 90% |
+|---|---|---|---|
+| Brier | 0,122 (skill +0,32) | **0,100** (skill +0,42) | RF 0,086–0,159; regra 0,064–0,151 |
+| RF − regra (Brier) | | | −0,005 a +0,040; RF melhor em 10% dos sorteios |
+| PR-AUC | 0,74 | 0,77 | |
+| Avisos confirmados | 10/41 (24%) | 9/29 (31%) | RF 15–37%; regra 19–46% |
+| Avisos falsos/mês | 3,4 | **2,2** | |
+| Antecedência mediana | 36,5h | 39h | |
+
+| Faixa | % das horas | Acerto | Intervalo de 90% | Inícios com a faixa nas 48h antes |
+|---|---|---|---|---|
+| baixa | 59% | 8% | 2–17% | 5 de 18 |
+| média | 21% | 14% | 5–32% | 5 de 18 |
+| alta | 21% | 76% | 63–89% | 9 de 18 |
+
+**Leitura:**
+
+- **Atraso menor melhorou os dois:** Brier do RF de 0,144 para 0,122 e da regra de 0,120 para
+  0,100. Menos atraso nos dados ajuda mais que trocar de modelo.
+- **O modelo continua sem superar a regra.** Os intervalos se cruzam, mas o RF só foi melhor
+  em 10% dos sorteios. Critérios 1 e 3: não passam.
+- **Critério 2 passa para alta × baixa:** os intervalos não se cruzam (63–89% × 2–17%). A
+  faixa média continua parecida com a baixa.
+- 58% das horas calmas com alvo 1 já estavam críticas de verdade (era 64% com 48h).
+- Avisos confirmados e falsos/mês saíram iguais aos da 1ª rodada nos dois métodos, embora a
+  antecedência tenha mudado. Vale conferir no `artifacts/comparativo.csv` se o limiar de
+  aviso também ficou igual; se for coincidência, os avisos são agrupados em episódios longos.
+
+**Conclusão para a apresentação:** com os dados abertos do ONS atrasados, a regra simples é
+tão boa ou melhor que o Random Forest; o ganho veio de reduzir o atraso. **O gargalo é o
+acesso aos dados, não o modelo.** A faixa ALTA é um índice útil (76% de acerto, intervalo
+63–89%), mas a regra também usa a média de 24h, que é a informação que mais pesa.
+
+---
+
+## Passo 10 — Alerta focado em Candiota (11/12/2026)
+
+### 10a. Diagnóstico por polo (`diagnostico_polos.py`)
+
+| Polo | Usinas | Média | Desligado | Inícios treino / teste |
+|---|---|---|---|---|
+| Candiota | Candiota III e Pampa Sul (carvão) | 424,5 MW | 11% | 64 / 18 |
+| Canoas | UTE Canoas (**óleo diesel**, não gás) | 7,8 MW | 96% | 20 / 15 (são acionamentos: limiar = 0) |
+| Uruguaiana | UTE Uruguaiana (gás) | 0,9 MW | 99,5% | 14 / 17 (idem) |
+| Outros | PQU RSRS TERM, CMPC, CGVE Innova (industriais) | 18,4 MW | 0,1% | 54 / 3 |
+| RS inteiro (alvo até aqui) | todas | 451,6 MW | 0% | 63 / 20 |
+
+- **Candiota é 94% da geração fóssil do RS.** O alerta "do RS" já era, na prática, de Candiota.
+- Em Canoas e Uruguaiana o percentil 75 é zero: um "período crítico" ali seria só a usina
+  ligar. É outra pergunta (modelo de acionamento), com poucos eventos.
+- O ONS usa duas grafias para as mesmas usinas ("CANDIOTA III" e "Candiota III").
+
+### 10b. Decisão: o alerta passa a ser só de Candiota
+
+**Motivo:** escopo, não resultado. O alerta precisa ser verdadeiro sobre o que cobre; dizer
+"RS" sugeria proteção às UBSs de Canoas que o sistema não dá. É mais uma decisão posterior ao
+teste: a avaliação limpa continua sendo a auditoria.
+
+| Mudança | Arquivo |
+|---|---|
+| `USINAS_ALVO = ("CANDIOTA", "PAMPA SUL")`: o alvo soma só essas usinas (as duas grafias) | `config.py`, `features.py` |
+| Coluna do alvo renomeada: `rs_termica_fossil_mw` → `candiota_termica_mw` | todos |
+| Clima observado só de Candiota (`POLOS_CLIMA`), lido pelo nome do arquivo | `config.py`, `features.py` |
+| Previsão do tempo: Canoas saiu de `POLOS_PREVISAO`; um `previsao_canoas.csv` antigo é ignorado | `config.py`, `features.py` |
+| `cleaning_history.json` lista as usinas do alvo e as que ficaram de fora | `features.py` |
+| Textos do app: "Geração Candiota", limitação "só Candiota" | `app.py`, `app_logica.py` |
+| Polo eólico do teste de fumaça com o nome real (`santa_vitoria_do_palmar`) | `testes/teste_fumaca.py` |
+
+As colunas de clima mantêm o prefixo `rs_` (ex.: `rs_temp_media_c`), agora só com Candiota.
+O vento previsto nos parques eólicos continua: afeta o sistema todo.
+
+**Teste de fumaça (11/12):** passou; limiar sintético 449 MW (só a usina de Candiota do mundo
+artificial); cinco páginas do app sem erro.
+
+**Para rodar nos dados reais:** `features.py` e `train.py` de novo. Renomear o
+`auditoria/previsoes.csv` (ex.: `previsoes_rs_inteiro.csv`): a previsão de 11/12 foi feita
+com o alvo antigo e não é comparável.
+
+### 10c. Terceira rodada real: só Candiota (11/12/2026)
+
+Atraso de 36h. Selecionado na validação: **Random Forest ponderado, calibração sigmoide**
+(CV Brier 0,241 contra 0,299 da isotônica). Teste com 16 inícios reais.
+
+| | Random Forest | Regra de proximidade | Intervalo de 90% |
+|---|---|---|---|
+| Brier | 0,108 (skill +0,33) | 0,11 (skill +0,35) | RF 0,071–0,150; regra 0,067–0,150 |
+| RF − regra (Brier) | | | −0,008 a +0,013; RF melhor em 33% dos sorteios |
+| PR-AUC | 0,70 | 0,68 | |
+| Avisos confirmados | 6/35 (17%) | 5/21 (24%) | RF 9–30%; regra 12–41% |
+| Avisos falsos/mês | 3,2 | **1,8** | |
+| Antecedência mediana | 33h | 35h | |
+
+| Faixa | % das horas | Acerto | Intervalo de 90% | Inícios com a faixa nas 48h antes |
+|---|---|---|---|---|
+| baixa | 83% | 9% | 4–16% | 5 de 16 |
+| média | 10% | 71% | 50–84% | 5 de 16 |
+| alta | 7% | 89% | 70–100% | 4 de 16 |
+
+**Leitura:**
+
+- **Brier: empate técnico com a regra** (RF melhor em 33% dos sorteios). Critério 1 não passa.
+- **Avisos falsos: a regra continua melhor** (1,8 × 3,2 por mês). Critério 3 não passa.
+- **Critério 2 passa com folga:** baixa 9% (4–16%) contra média 71% (50–84%) e alta 89%
+  (70–100%). Pela primeira vez a faixa média se separa da baixa. Na prática o índice é
+  "baixa" (83% das horas) contra "média ou alta" (17% das horas, acerto de 70–90%).
+- **Mas antecipa pouco:** só 9 dos 16 inícios tiveram média ou alta nas 48h anteriores, e 55%
+  das horas calmas com alvo 1 já estavam críticas de verdade.
+- **Sinal de alerta na validação:** o CV Brier do RF (0,241 e 0,260) ficou **acima** da
+  referência de prever sempre a taxa média (0,234). Na validação, o modelo foi pior que um
+  palpite constante; no teste foi melhor. Isso indica instabilidade entre períodos (mudança de
+  regime), não um modelo confiável. Vale dizer isso na apresentação.
+- Falta comparar com as **faixas da regra** (`proximidade_faixas_teste` no
+  `alerta_metadata.json`): se a regra também separar bem as faixas, o índice de confiança
+  não depende do ML.
+
+---
+
+## Passo 11 — Produto: regressão logística enxuta (11/12/2026)
+
+**Por quê:** na 3ª rodada (Passo 10c), o Random Forest com 74 atributos empatou com a regra
+de uma variável, e na validação ficou pior que prever a taxa média: com ~16 inícios no teste,
+muitos atributos levam a padrões que não se repetem. A equipe escolheu um meio-termo simples e
+estável.
+
+**O produto:** regressão logística com **5 variáveis fixadas no `config.py` antes de rodar**,
+pelo conhecimento do problema (não pelo teste):
+
+| Variável | Por que entra |
+|---|---|
+| `candiota_termica_mw_media_24h` | quão perto do limiar está a geração recente (é a regra) |
+| `candiota_termica_mw_media_24h_delta_24h` | tendência: a média está subindo ou descendo |
+| `horas_no_estado_atual` | há quanto tempo está calmo |
+| `sul_cmo_r_mwh` | preço da energia no Sul: sistema apertado aciona térmicas |
+| ENA bruta do Sul (`sul_ena_*`, a coluna com "bruta") | pouca chuva nos rios exige mais térmica |
+
+- Sem `class_weight`: a calibração transforma o escore em probabilidade depois.
+- A validação escolhe só a janela (completa ou ponderada) e a calibração (isotônica ou
+  sigmoide). Random Forest, regressão logística completa e regra seguem no comparativo.
+- O `train.py` grava `artifacts/coeficientes_*.csv`; o app mostra os coeficientes
+  padronizados (positivo aumenta o risco) em *Sobre o modelo* e "previsão do tempo: não
+  usada" no painel.
+- Teste de fumaça: passou. Como o sinal sintético está só no vento previsto, ali a logística
+  enxuta empata com a regra; o teste confere que o produto usa só as 5 variáveis e que o
+  Random Forest do comparativo ainda acha o sinal.
+
+**Atenção:** é mais uma escolha feita depois de ver o teste (Passos 9a a 10c). O resultado
+da 4ª rodada vale como descrição; a avaliação limpa é a auditoria diária.
+
+### 11a. Quarta rodada real (11/12/2026): a logística enxuta foi pior
+
+Selecionada na validação: janela completa, calibração sigmoide (CV Brier 0,263; a referência
+de prever sempre a taxa média é 0,234). Teste com 16 inícios.
+
+| | Logística enxuta | Regra (média de 24h) | Intervalo de 90% |
+|---|---|---|---|
+| Brier | 0,142 (skill +0,15) | **0,11** (skill +0,35) | produto − regra: +0,013 a +0,054; produto melhor em **0%** dos sorteios |
+| PR-AUC | 0,46 | **0,68** | |
+| Avisos confirmados | 11/54 (20%) | 5/21 (24%) | |
+| Avisos falsos/mês | 4,8 | **1,8** | |
+| Faixa baixa / média / alta | 13% / 43% / 61% | 10% / 59% / 90% | |
+
+**Leitura:** somar CMO, ENA, tendência e horas no estado à média de 24h **piorou** o
+resultado, e já na validação o modelo foi pior que um palpite constante. Hipóteses: CMO e ENA
+mudaram de patamar com o novo regime de 2024 (o modelo linear extrapola mal); as horas no
+estado crescem sem limite em períodos calmos longos; e a relação com a média de 24h não é
+linear, o que a calibração da regra captura e a logística não. Conclusão: entre todos os
+modelos testados, **o melhor é o mais simples, a média de 24h calibrada**.
+
+---
+
+## Passo 12 — O produto é o candidato de menor Brier na validação (11/12/2026)
+
+**Validação walk-forward da 4ª rodada (só treino):**
+
+| Candidato | Calibração | CV Brier |
+|---|---|---|
+| **proximidade (média de 24h calibrada)** | sigmoide | **0,200** |
+| random_forest__ponderado | sigmoide | 0,241 |
+| random_forest__completo | sigmoide | 0,260 |
+| logistica_enxuta__completo | sigmoide | 0,263 |
+| logistica_enxuta__ponderado | sigmoide | 0,289 |
+| regressao_logistica__completo | isotônica | 0,331 |
+| regressao_logistica__ponderado | isotônica | 0,336 |
+| *referência: prever sempre a taxa média* | | *0,234* |
+
+A regra foi a melhor na validação e a **única** melhor que a referência. A escolha do produto
+fica justificada só com o treino, sem olhar o teste.
+
+**Mudança no critério:** o `train.py` deixou de fixar o tipo de modelo do produto. **O produto
+é o candidato de menor Brier na validação, entre todos** (regra incluída). Hoje, a regra; se
+dados melhores fizerem outro modelo ganhar, ele vira o produto sem mudar o código.
+
+| Mudança | Arquivo |
+|---|---|
+| `RegraProximidade` (modelo de uma variável) e `escore_modelo`, importáveis pelo joblib | `calibracao.py` |
+| Seleção entre todos os candidatos; a comparação é a regra ou, se o produto for a regra, o melhor dos outros na validação | `train.py` |
+| `alerta_metadata.json` ganha `comparacao_nome`, `comparacao_teste` e `comparacao_faixas_teste` | `train.py` |
+| App prevê com qualquer modelo; *Sobre o modelo* explica a escolha e compara com o melhor modelo complexo | `app_logica.py`, `app.py` |
+| Fumaça confere a seleção pelo menor CV Brier e o caminho "regra como produto" (joblib + previsão) | `testes/teste_fumaca.py` |
+
+**Para a apresentação:** testamos três níveis de complexidade com o mesmo protocolo. Venceu o
+mais simples: com os dados abertos do ONS atrasados, a informação útil está na geração
+recente de Candiota. É ML mínimo (uma variável, calibração ajustada aos dados e escolhida pela
+validação), mais estável e mais fácil de explicar à UBS.
+
+### 12a. Quinta rodada real (11/12/2026): produto final da V3
+
+Selecionado sem olhar o teste: **proximidade (média de 24h), calibração sigmoide** (CV Brier
+0,200; isotônica 0,203). Comparação: Random Forest ponderado. Teste com 16 inícios.
+
+| | Produto (média de 24h calibrada) | Random Forest ponderado | Intervalo de 90% |
+|---|---|---|---|
+| Brier | 0,11 (skill +0,35) | 0,11 (skill +0,33) | produto melhor em 67% dos sorteios |
+| PR-AUC | 0,68 | 0,70 | |
+| Avisos confirmados | 5/21 (24%) | 6/35 (17%) | produto 12–41%; RF 9–30% |
+| Avisos falsos/mês | **1,8** | 3,2 | |
+| Antecedência mediana | 35h | 33h | |
+
+| Faixa | % das horas | Acerto | Intervalo de 90% |
+|---|---|---|---|
+| baixa | 84% | 10% | 4–17% |
+| média | 7% | 59% | 35–78% |
+| alta | 9% | 90% | 80–96% |
+
+Contra o melhor modelo complexo, os três critérios ficam a favor do produto: Brier igual ou
+melhor, faixas bem separadas e quase metade dos avisos falsos. Ressalvas que continuam: poucos
+eventos (16), 55% dos acertos são períodos já iniciados sem o ONS publicar, e várias decisões
+foram tomadas depois de ver o teste. A avaliação limpa é a auditoria diária a partir daqui.
+
+---
+
+## Passo 13 — Foco na concentração de poluentes: camada de dispersão prevista (14/12/2026)
+
+**Por quê:** o foco do aplicativo é avisar a UBS sobre a **possibilidade de concentração de
+poluentes perto do solo**. O despacho de Candiota é condição necessária, mas não suficiente:
+a mesma geração pode se dispersar ou ficar presa perto do chão, e isso depende da atmosfera.
+É aí que entra a previsão do tempo. No Passo 12 ela não ajudou a prever o **despacho**, e
+isso faz sentido, porque uma noite de inversão térmica não faz a usina gerar mais. O papel
+dela é prever a **dispersão**.
+
+**Risco de concentração = despacho × dispersão** (o que a UBS vê primeiro no app):
+
+| Despacho (modelo) | Dispersão prevista (48h) | Risco de concentração |
+|---|---|---|
+| Período crítico ou alerta de início | Desfavorável | **Alto** |
+| Período crítico ou alerta de início | Favorável ou sem previsão | **Moderado** |
+| Sem período crítico nem alerta | qualquer | **Baixo** (a dispersão aparece como informação) |
+
+**Dispersão prevista:**
+
+- Mesma regra do índice com o clima observado (`rs_indice_inversao_termica`), agora com a
+  **previsão já emitida** para Candiota: 1 ponto para vento a 10 m < 9 km/h, 1 para
+  amplitude térmica de 24h > 10 °C e 1 para noite (20h–08h).
+- **Hora desfavorável:** índice = 3, ou seja, as três condições juntas (noite calma e de céu
+  limpo, a assinatura da inversão radiativa). Com "≥ 2", qualquer noite de céu limpo
+  contaria, mesmo com vento forte misturando o ar. No teste de fumaça isso deixou a camada
+  ligada em 100% das horas.
+- **Dispersão desfavorável:** pelo menos 6 horas desfavoráveis nas próximas 24h ou entre 24h
+  e 48h.
+- Os dois valores (`INDICE_DISPERSAO_DESFAVORAVEL = 3`, `HORAS_DESFAVORAVEIS_ALERTA = 6`) estão
+  no `config.py` e foram fixados pelo conhecimento do problema, sem olhar nenhum resultado.
+- **Anti-vazamento:** a mesma regra dos outros atributos de previsão (rodada de 2 dias antes
+  para 0–24h e de 3 dias antes para 24–48h, as duas publicadas até t − 24h). A amplitude
+  olha só para trás. O `teste_vazamento_previsao.py` passou a cobrir essas colunas sem
+  nenhuma mudança, porque elas saem de `atributos_previsao`.
+- **Não é atributo do modelo de despacho:** as colunas `disp_prev_*` estão em
+  `COLUNAS_FORA_DO_MODELO`, e há `assert` no `features.py` e conferência no teste de fumaça.
+  O modelo de despacho e a seleção do Passo 12 ficam exatamente como estavam.
+- **Conferência sem olhar o alvo:** o `features.py` compara o índice previsto com o observado
+  na mesma hora (concordância, sensibilidade e precisão das horas desfavoráveis) e grava o
+  resultado em `cleaning_history.json` (`dispersao_prevista_vs_observada`). O app mostra isso
+  em *Sobre o modelo*.
+
+| Mudança | Arquivo |
+|---|---|
+| `wind_speed_10m` em `VARIAVEIS_PREVISAO`; parâmetros da camada de dispersão; `disp_prev_*` fora do modelo | `config.py` |
+| Baixa de novo os blocos mensais salvos sem alguma variável pedida (ex.: `wind_speed_10m`) | `ingest_previsao.py` |
+| `indice_dispersao` (mesma regra para observado e previsto), `indice_dispersao_previsto`, colunas `disp_prev_horas_*` e `disp_prev_max_*`, `concordancia_dispersao`, `resumir_dispersao` | `features.py` |
+| `classificar_dispersao`, `nivel_exposicao`, níveis de risco com ações para a UBS, `texto_dispersao`; auditoria com 4 colunas novas (um arquivo antigo ganha as colunas sem perder linhas) | `app_logica.py` |
+| Cartão principal = risco de concentração + dispersão prevista; o despacho vai para um cartão secundário; faixa colorida de risco nos gráficos; seção *Camada de dispersão* e limitações novas em *Sobre o modelo*; risco e dispersão na *Auditoria* | `app.py` |
+| Registra risco, dispersão e horas desfavoráveis | `registrar_previsao.py` |
+| Dados sintéticos com vento a 10 m e amplitude variável; conferências novas (dispersão no dataset e fora do modelo, regra do risco, migração da auditoria) | `testes/teste_fumaca.py` |
+
+**Teste de fumaça (14/12):** passou, em cerca de 2 minutos.
+
+- Sem vazamento, inclusive na dispersão.
+- Random Forest do comparativo com skill +0,78; nenhuma coluna `disp_prev_*` entre os
+  atributos.
+- No mundo sintético, dispersão desfavorável em 58% das horas com previsão. Risco nas horas
+  do app: baixo 58%, alto 25%, moderado 18%.
+- O `registrar_previsao.py` migrou um `previsoes.csv` antigo e registrou a previsão nova.
+- As cinco páginas abriram sem erro no testador do Streamlit.
+- Ruff sem apontamentos.
+- Os números do mundo sintético não valem para os dados reais.
+
+**Opção B avaliada: usar a concentração de poluentes como alvo (14/12).** Por enquanto não é
+viável:
+
+- Para o Brasil, a API de qualidade do ar do Open-Meteo usa o **CAMS global, com ~45 km de
+  resolução**. Ela não tem o arquivo de "previsões já emitidas" que a previsão do tempo tem,
+  então não dá para treinar com a previsão como era conhecida na época.
+- O CAMS usa um **inventário de emissões com médias mensais**. A concentração dele perto de
+  Candiota não responde ao despacho real hora a hora; responde ao inventário e à
+  meteorologia. Um modelo treinado nisso aprenderia de novo a dispersão, não a usina.
+- **Medição local:** há estações automáticas de SO₂ em Candiota, com dados em relatórios de
+  monitoramento publicados no site do IBAMA (PDF, não API). Elas servem para uma
+  **validação externa manual** da camada de dispersão: os dias de risco alto tiveram SO₂ mais
+  alto? Não servem como alvo de treino agora.
+
+**Para rodar nos dados reais:**
+
+```bash
+uv run python ingest_previsao.py            # baixa de novo os meses sem wind_speed_10m
+uv run python teste_vazamento_previsao.py
+uv run python features.py                   # imprime % de dispersão desfavorável e a concordância
+uv run python train.py
+uv run python registrar_previsao.py
+```
+
+**A conferir na 1ª rodada real:**
+
+- se `wind_speed_10m_previous_day3` veio preenchido;
+- a % de horas com dispersão desfavorável impressa pelo `features.py`: se ficar acima de ~60%
+  ou abaixo de ~5%, a camada não discrimina. Nesse caso, rever os dois parâmetros **sem olhar
+  o teste** e registrar aqui;
+- a concordância previsto × observado (`dispersao_prevista_vs_observada`).
+
+**Para a apresentação:** "O modelo prevê **quando** a usina vai gerar; a previsão do tempo diz
+**se essa geração vai ficar no ar que as pessoas respiram**." O ML continua no despacho
+(probabilidade calibrada e faixas). A camada de dispersão é uma regra física simples e
+transparente, e a equipe deve dizer isso com clareza.
+
+### 13a. Sexta rodada real (14/12/2026): camada de dispersão nos dados reais
+
+**Coleta e dataset:**
+
+- `ingest_previsao.py` baixou de novo os 36 meses dos 3 polos, agora com `wind_speed_10m`.
+  `teste_vazamento_previsao.py`: sem vazamento.
+- `features.py`:
+  - 33.996 horas e 76 atributos (os 2 novos são o vento a 10 m previsto em Candiota, para
+    0–24h e 24–48h);
+  - limiar de 608,0 MWmed;
+  - 72,4% das horas com previsão do tempo;
+  - horas calmas com início em 48h: 14,96% no treino e 20,75% no teste.
+- O `features.py` avisou que os dados do ONS estavam **106h atrasados** (último dado de
+  11/12). Rodar `ingest.py` e `ingest_clima_hidro.py` antes da próxima rodada; sem isso, a
+  previsão atual do app para em 11/12 10h.
+
+**Camada de dispersão:**
+
+| Medida | Valor |
+|---|---|
+| Horas com dispersão prevista desfavorável | **37,6%** (32,6% nas horas de período crítico) |
+| Previsto × observado (hora desfavorável): concordância | 89,1% |
+| Sensibilidade (horas desfavoráveis observadas que a previsão pegou) | 65,1% |
+| Precisão (horas marcadas que foram desfavoráveis de fato) | 36,6% |
+
+- Os 37,6% estão dentro da faixa combinada (5–60%), então os parâmetros foram mantidos.
+- A camada erra para o lado da cautela: pega 2 de cada 3 horas desfavoráveis, mas só ~1 em 3
+  das horas marcadas se confirma. Para um aviso preventivo de saúde, isso é aceitável.
+- O "observado" é a reanálise do Open-Meteo, não uma estação, então também tem erro.
+- Dispersão ruim e período crítico quase não coincidem (32,6% × 37,6%). A camada traz
+  informação que o despacho não tem.
+
+**Treino:** selecionado sem olhar o teste: **proximidade (média de 24h), calibração sigmoide**
+(CV Brier 0,198; isotônica 0,200). A comparação foi a logística enxuta ponderada, com CV
+Brier de 0,199: quase empate na validação. Teste com 15 inícios reais.
+
+| | Produto (média de 24h calibrada) | Logística enxuta ponderada | Intervalo de 90% |
+|---|---|---|---|
+| Brier | **0,11** (skill +0,34) | 0,14 (skill +0,11) | produto 0,065–0,150; comparação 0,092–0,191; produto melhor em **100%** dos sorteios |
+| PR-AUC | **0,67** | 0,43 | |
+| Avisos confirmados | 5/21 (24%) | 11/58 (19%) | produto 12–41%; comparação 12–29% |
+| Avisos falsos/mês | **1,77** | 5,20 | |
+| Antecedência mediana | 35h | 34h | |
+
+| Faixa | % das horas | Acerto | Intervalo de 90% | Inícios com a faixa nas 48h antes |
+|---|---|---|---|---|
+| baixa | 85% | 10% | 4–17% | 5 de 15 |
+| média | 6% | 56% | 32–76% | 2 de 15 |
+| alta | 9% | 90% | 79–95% | 6 de 15 |
+
+**Leitura:**
+
+- O resultado é praticamente igual ao da 5ª rodada (12a): mesmo produto, Brier 0,11 e faixas
+  baixa 10% / média 56% / alta 90%.
+- Os 2 atributos novos (vento a 10 m previsto) não mudaram a escolha.
+- 57% das horas calmas com alvo 1 já estavam críticas de verdade (era 55%): o alerta de
+  despacho continua confirmando mais do que antecipando.
+- O produto do despacho fica congelado. O ganho do Passo 13 está na mensagem à UBS (risco de
+  concentração), não no Brier.
+
+---
+
+## Passo 14 — Interface nova e página do celular para as UBSs (14/12/2026)
+
+**Interface do painel (Streamlit):**
+
+- A tela inicial virou uma equação: **Usinas de Candiota × Atmosfera = Risco**.
+- Paleta própria: verde, ocre e vermelho para o risco; índigo para a atmosfera, para que o
+  vermelho apareça só quando o risco é alto.
+- Fonte Atkinson Hyperlegible e tema em `.streamlit/config.toml`.
+- O caso "risco baixo com dispersão ruim" ganhou um texto e uma ação próprios.
+- Corrigido um erro: a faixa de risco hora a hora aparecia vazia (a altura do gráfico no
+  Streamlit inclui a legenda, e o zoom recortava as barras).
+
+**Página do celular (PWA):** é para quem age na UBS; o painel fica para quem analisa.
+
+- `gerar_pwa.py` gera `site/` com uma página de uma tela só: risco, porquê, o que fazer,
+  confiança e os últimos 7 dias.
+- A página é instalável no celular, funciona sem internet com a última previsão salva e
+  avisa quando a previsão está velha (mais de 24h) ou vencida (passou das 48h).
+- Os textos vêm de `app_logica.termos_equacao`, a mesma função do painel.
+- O `registrar_previsao.py` gera a página todo dia, e o workflow
+  `.github/workflows/pages.yml` publica no GitHub Pages.
+- Guia de publicação e instalação: `PWA.md`.
+
+**Testes:**
+
+- Teste de fumaça passou, com uma etapa nova que confere que a página do celular diz o
+  mesmo que o painel.
+- Cinco páginas do painel sem erro.
+- No celular simulado, a página abriu com previsão recente e com previsão vencida, e
+  funcionou sem internet.
+
+---
+
 ## Próximos passos
 
 | # | Tarefa | Responsável | Situação |
 |---|---|---|---|
-| 7 | Primeira coleta real (`ingest_previsao.py`) e conferência das colunas da API | Felipe | pendente |
-| 8 | `features.py` + `train.py` nos dados reais; comparar com os 3 critérios do Passo 4 | João | pendente |
-| 9 | App: cartão com probabilidade, faixa e acerto histórico da faixa (ler `models/modelo_alerta.joblib`) | Juliano | pendente |
-| 10 | Auditoria prospectiva diária (`auditoria/previsoes.csv`) | Marina | pendente |
-| 11 | Confirmar a previsão do tempo com os mentores; atualizar `CONTEXTO_EQUIPE.md`, fluxograma e slides | Thirza | pendente |
+| 7 | Coleta real (`ingest_previsao.py`) e conferência das colunas da API | Felipe | `wind_speed_10m` coletado em 14/12 (13a); **atualizar o ONS (`ingest.py`): estava 106h atrasado** |
+| 8 | `features.py` + `train.py` nos dados reais; comparar com os 3 critérios do Passo 4 | João | 6ª rodada feita (13a): produto mantido; dispersão desfavorável em 37,6% das horas |
+| 9 | App: conferir no navegador | Juliano | interface nova no ar (Passo 14); publicar a página do celular (`PWA.md`) e testar em Android e iPhone |
+| 10 | Auditoria prospectiva diária (`registrar_previsao.py` → `auditoria/previsoes.csv`) | Marina | em andamento; desde 14/12 registra também risco e dispersão |
+| 11 | Confirmar a previsão do tempo com os mentores; slides | Thirza | levar o novo enquadramento: risco de concentração = despacho × dispersão |
+| — | Validação externa da camada de dispersão com os relatórios de SO₂ das estações de Candiota (IBAMA) | Thirza / Marina | pendente |
+| — | Decidir o enquadramento: "período crítico em curso ou começando em até 48h" | equipe | pendente |
+| — | Investigar fonte quase em tempo real do ONS (geração por fonte no site) | Felipe | pendente |
+| — | Levantar municípios e UBSs da região de Candiota cobertos pelo alerta | Thirza | pendente |
+| — | Futuro: concentração de poluentes como alvo, se surgir medição horária pública perto de Candiota | equipe | depois da apresentação |
+| — | Futuro: modelo de acionamento da UTE Canoas (diesel) | equipe | depois da apresentação |

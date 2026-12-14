@@ -1,0 +1,1037 @@
+{
+  "arquivos": [
+    {
+      "categoria": "despacho_termico",
+      "arquivo_local": "data/raw/despacho_termico/GERACAO_TERMICA_DESPACHO-2_2023_01.csv",
+      "url_origem": "https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/geracao_termica_despacho_2_ho/GERACAO_TERMICA_DESPACHO-2_2023_01.csv",
+      "tamanho_bytes": 18792403,
+      "sha256": "576c0195fce369f0a7fb3d24279368c2d91eac4eb405bf0731cd44a4b72ad825",
+      "ultima_modificacao_ons": "2024-11-06T15:12:29.359771"
+    },
+    {
+      "categoria": "despacho_termico",
+      "arquivo_local": "data/raw/despacho_termico/GERACAO_TERMICA_DESPACHO-2_2023_02.csv",
+      "url_origem": "https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/geracao_termica_despacho_2_ho/GERACAO_TERMICA_DESPACHO-2_2023_02.csv",
+      "tamanho_bytes": 16929078,
+      "sha256": "d410d7db622b5cd69af8424738c34532e31147ae9b14140e39327613c5cb412f",
+      "ultima_modificacao_ons": "2024-11-06T15:14:51.767431"
+    },
+    {
+      "categoria": "despacho_termico",
+      "arquivo_local": "data/raw/despacho_termico/GERACAO_TERMICA_DESPACHO-2_2023_03.csv",
+      "url_origem": "https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/geracao_termica_despacho_2_ho/GERACAO_TERMICA_DESPACHO-2_2023_03.csv",
+      "tamanho_bytes": 18742852,
+      "sha256": "053257e6346483c9ae18a654873c7e7c17e69eaa9ea1f79cbe9733853c09c396",
+      "ultima_modificacao_ons": "2024-11-06T15:17:12.442076"
+    },
+    {
+      "categoria": "despacho_termico",
+      "arquivo_local": "data/raw/despacho_termico/GERACAO_TERMICA_DESPACHO-2_2023_04.csv",
+      "url_origem": "https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/geracao_termica_despacho_2_ho/GERACAO_TERMICA_DESPACHO-2_2023_04.csv",
+      "tamanho_bytes": 18285796,
+      "sha256": "8c0771e12f612b1094fbeff7dddd4334f48e6634138c36b546f204be8d7a9ad7",
+      "ultima_modificacao_ons": "2024-11-06T15:19:31.547806"
+    },
+    {
+      "categoria": "despacho_termico",
+      "arquivo_local": "data/raw/despacho_termico/GERACAO_TERMICA_DESPACHO-2_2023_05.csv",
+      "url_origem": "https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/geracao_termica_despacho_2_ho/GERACAO_TERMICA_DESPACHO-2_2023_05.csv",
+      "tamanho_bytes": 19064627,
+      "sha256": "a633df8d538d06d462d6e2f5e5d22b5c46e3b8795b063011dcd3f6002fffe6bf",
+      "ultima_modificacao_ons": "2024-11-06T15:22:23.067193"
+    },
+    {
+      "categoria": "despacho_termico",
+      "arquivo_local": "data/raw/despacho_termico/GERACAO_TERMICA_DESPACHO-2_2023_06.csv",
+      "url_origem": "https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/geracao_termica_despacho_2_ho/GERACAO_TERMICA_DESPACHO-2_2023_06.csv",
+      "tamanho_bytes": 18770387,
+      "sha256": "055b809ccd9348c585436c85cecffefca4fabba12871d1e07ceca10e644fee25",
+      "ultima_modificacao_ons": "2024-11-06T15:25:00.983460"
+    },
+    {
+      "categoria": "despacho_termico",
+      "arquivo_local": "data/raw/despacho_termico/GERACAO_TERMICA_DESPACHO-2_2023_07.csv",
+      "url_origem": "https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/geracao_termica_despacho_2_ho/GERACAO_TERMICA_DESPACHO-2_2023_07.csv",
+      "tamanho_bytes": 19181190,
+      "sha256": "991583905c8864b6352f77acbb9a2a413e930e5fd9ab6de2e6ea14ed6ae6cbe1",
+      "ultima_modificacao_ons": "2024-11-06T15:27:34.989202"
+    },
+    {
+      "categoria": "despacho_termico",
+      "arquivo_local": "data/raw/despacho_termico/GERACAO_TERMICA_DESPACHO-2_2023_08.csv",
+      "url_origem": "https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/geracao_termica_despacho_2_ho/GERACAO_TERMICA_DESPACHO-2_2023_08.csv",
+      "tamanho_bytes": 19208150,
+      "sha256": "69f6d6aae32f5bef0ff63c775227dc5960fa7c811c431094cb9ef4d623277f8e",
+      "ultima_modificacao_ons": "2024-11-06T15:30:11.483838"
+    },
+    {
+      "categoria": "despacho_termico",
+      "arquivo_local": "data/raw/despacho_termico/GERACAO_TERMICA_DESPACHO-2_2023_09.csv",
+      "url_origem": "https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/geracao_termica_despacho_2_ho/GERACAO_TERMICA_DESPACHO-2_2023_09.csv",
+      "tamanho_bytes": 18536221,
+      "sha256": "a3d9a2b483acdcea6d9fc4a787a40c0f7e271a3e759e4c672edfda851932340e",
+      "ultima_modificacao_ons": "2024-11-06T15:32:52.236637"
+    },
+    {
+      "categoria": "despacho_termico",
+      "arquivo_local": "data/raw/despacho_termico/GERACAO_TERMICA_DESPACHO-2_2023_10.csv",
+      "url_origem": "https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/geracao_termica_despacho_2_ho/GERACAO_TERMICA_DESPACHO-2_2023_10.csv",
+      "tamanho_bytes": 19094665,
+      "sha256": "5ccd68caf99ab3060da58cdde4765f47bce077c3556a82d69e0429c3f6f7166d",
+      "ultima_modificacao_ons": "2024-11-06T15:35:16.917160"
+    },
+    {
+      "categoria": "despacho_termico",
+      "arquivo_local": "data/raw/despacho_termico/GERACAO_TERMICA_DESPACHO-2_2023_11.csv",
+      "url_origem": "https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/geracao_termica_despacho_2_ho/GERACAO_TERMICA_DESPACHO-2_2023_11.csv",
+      "tamanho_bytes": 18687411,
+      "sha256": "5a6a4557eec76c8f2cd41d84440cc1ddfd19baa036334d7aa9b68bc52604de58",
+      "ultima_modificacao_ons": "2024-11-06T15:37:37.718028"
+    },
+    {
+      "categoria": "despacho_termico",
+      "arquivo_local": "data/raw/despacho_termico/GERACAO_TERMICA_DESPACHO-2_2023_12.csv",
+      "url_origem": "https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/geracao_termica_despacho_2_ho/GERACAO_TERMICA_DESPACHO-2_2023_12.csv",
+      "tamanho_bytes": 19451343,
+      "sha256": "4aaa3f42dca1ce5a3067449e7791823e96382100fee067f7634d61b7daa61e3c",
+      "ultima_modificacao_ons": "2024-11-06T15:39:53.501778"
+    },
+    {
+      "categoria": "despacho_termico",
+      "arquivo_local": "data/raw/despacho_termico/GERACAO_TERMICA_DESPACHO-2_2024_01.csv",
+      "url_origem": "https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/geracao_termica_despacho_2_ho/GERACAO_TERMICA_DESPACHO-2_2024_01.csv",
+      "tamanho_bytes": 20261255,
+      "sha256": "6f0584a6883ff56303cdfb4f959935cb9d955aee4ccc8a2e3c6b8388faa83688",
+      "ultima_modificacao_ons": "2025-10-09T15:46:50.779950"
+    },
+    {
+      "categoria": "despacho_termico",
+      "arquivo_local": "data/raw/despacho_termico/GERACAO_TERMICA_DESPACHO-2_2024_02.csv",
+      "url_origem": "https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/geracao_termica_despacho_2_ho/GERACAO_TERMICA_DESPACHO-2_2024_02.csv",
+      "tamanho_bytes": 18222520,
+      "sha256": "52d7f77f5ba070196851cc68145d0cb0979a0b9350b35f1dee96cf6aebff14ad",
+      "ultima_modificacao_ons": "2025-10-09T15:48:45.882211"
+    },
+    {
+      "categoria": "despacho_termico",
+      "arquivo_local": "data/raw/despacho_termico/GERACAO_TERMICA_DESPACHO-2_2024_03.csv",
+      "url_origem": "https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/geracao_termica_despacho_2_ho/GERACAO_TERMICA_DESPACHO-2_2024_03.csv",
+      "tamanho_bytes": 19423093,
+      "sha256": "9f1620e0886443c11505bf4f52546ab84002ddec0543c472e41e6bfbe362aac5",
+      "ultima_modificacao_ons": "2025-10-09T15:50:47.666942"
+    },
+    {
+      "categoria": "despacho_termico",
+      "arquivo_local": "data/raw/despacho_termico/GERACAO_TERMICA_DESPACHO-2_2024_04.csv",
+      "url_origem": "https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/geracao_termica_despacho_2_ho/GERACAO_TERMICA_DESPACHO-2_2024_04.csv",
+      "tamanho_bytes": 18781824,
+      "sha256": "7e5250ad1ddc7a16b069055827567bd03c4e290c5b5402e07ee7b814fa416bb3",
+      "ultima_modificacao_ons": "2025-10-09T15:52:44.992240"
+    },
+    {
+      "categoria": "despacho_termico",
+      "arquivo_local": "data/raw/despacho_termico/GERACAO_TERMICA_DESPACHO-2_2024_05.csv",
+      "url_origem": "https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/geracao_termica_despacho_2_ho/GERACAO_TERMICA_DESPACHO-2_2024_05.csv",
+      "tamanho_bytes": 19416708,
+      "sha256": "63050c5f343380f6af4085421520d209ecb686fbb17477b1b7359419c0c85c41",
+      "ultima_modificacao_ons": "2025-10-09T15:54:46.581090"
+    },
+    {
+      "categoria": "despacho_termico",
+      "arquivo_local": "data/raw/despacho_termico/GERACAO_TERMICA_DESPACHO-2_2024_06.csv",
+      "url_origem": "https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/geracao_termica_despacho_2_ho/GERACAO_TERMICA_DESPACHO-2_2024_06.csv",
+      "tamanho_bytes": 18807177,
+      "sha256": "1d601d219c95dcd955ac8b851e329b439efde5e6a82aae10c2c9a7ac98441d8a",
+      "ultima_modificacao_ons": "2025-10-09T15:57:00.661289"
+    },
+    {
+      "categoria": "despacho_termico",
+      "arquivo_local": "data/raw/despacho_termico/GERACAO_TERMICA_DESPACHO-2_2024_07.csv",
+      "url_origem": "https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/geracao_termica_despacho_2_ho/GERACAO_TERMICA_DESPACHO-2_2024_07.csv",
+      "tamanho_bytes": 19479802,
+      "sha256": "48f399c845406ecbf41d1e4fe4290fd46aa9aa89f37bfffbc889a14b1d83dc37",
+      "ultima_modificacao_ons": "2025-10-09T15:59:02.475905"
+    },
+    {
+      "categoria": "despacho_termico",
+      "arquivo_local": "data/raw/despacho_termico/GERACAO_TERMICA_DESPACHO-2_2024_08.csv",
+      "url_origem": "https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/geracao_termica_despacho_2_ho/GERACAO_TERMICA_DESPACHO-2_2024_08.csv",
+      "tamanho_bytes": 19511385,
+      "sha256": "a87f6ed2a0623d816d2ede86acfe62ab7e3cb61bf784413e17d787173408fbae",
+      "ultima_modificacao_ons": "2025-10-09T16:01:05.124416"
+    },
+    {
+      "categoria": "despacho_termico",
+      "arquivo_local": "data/raw/despacho_termico/GERACAO_TERMICA_DESPACHO-2_2024_09.csv",
+      "url_origem": "https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/geracao_termica_despacho_2_ho/GERACAO_TERMICA_DESPACHO-2_2024_09.csv",
+      "tamanho_bytes": 18990464,
+      "sha256": "d4c4206d6d516204186d27efb52923acb2ead63ac94436c4348bd277ce658cd2",
+      "ultima_modificacao_ons": "2025-10-09T16:03:17.848618"
+    },
+    {
+      "categoria": "despacho_termico",
+      "arquivo_local": "data/raw/despacho_termico/GERACAO_TERMICA_DESPACHO-2_2024_10.csv",
+      "url_origem": "https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/geracao_termica_despacho_2_ho/GERACAO_TERMICA_DESPACHO-2_2024_10.csv",
+      "tamanho_bytes": 20082490,
+      "sha256": "3614e87ce9365863559f80e08a002d739966cf716b0ca748e28215632d93348f",
+      "ultima_modificacao_ons": "2025-10-09T16:05:29.755364"
+    },
+    {
+      "categoria": "despacho_termico",
+      "arquivo_local": "data/raw/despacho_termico/GERACAO_TERMICA_DESPACHO-2_2024_11.csv",
+      "url_origem": "https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/geracao_termica_despacho_2_ho/GERACAO_TERMICA_DESPACHO-2_2024_11.csv",
+      "tamanho_bytes": 19307209,
+      "sha256": "f916ed611adc5d18de19928a7eb41c15dc05d73a3c93eb5dfcddfd30223f2dc2",
+      "ultima_modificacao_ons": "2025-10-09T16:07:56.095000"
+    },
+    {
+      "categoria": "despacho_termico",
+      "arquivo_local": "data/raw/despacho_termico/GERACAO_TERMICA_DESPACHO-2_2024_12.csv",
+      "url_origem": "https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/geracao_termica_despacho_2_ho/GERACAO_TERMICA_DESPACHO-2_2024_12.csv",
+      "tamanho_bytes": 26143946,
+      "sha256": "e17f9cc4aa51117850ddf11109184fb1841f4169dffdb8f9bf00560daba881e3",
+      "ultima_modificacao_ons": "2025-10-09T16:10:27.551391"
+    },
+    {
+      "categoria": "despacho_termico",
+      "arquivo_local": "data/raw/despacho_termico/GERACAO_TERMICA_DESPACHO-2_2025_01.csv",
+      "url_origem": "https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/geracao_termica_despacho_2_ho/GERACAO_TERMICA_DESPACHO-2_2025_01.csv",
+      "tamanho_bytes": 25276019,
+      "sha256": "8531b5a4794168c1d1d8911bc8b4931dcbbe10947893c5b3bfa64c752b9ff713",
+      "ultima_modificacao_ons": "2025-02-28T22:08:54.711764"
+    },
+    {
+      "categoria": "despacho_termico",
+      "arquivo_local": "data/raw/despacho_termico/GERACAO_TERMICA_DESPACHO-2_2025_02.csv",
+      "url_origem": "https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/geracao_termica_despacho_2_ho/GERACAO_TERMICA_DESPACHO-2_2025_02.csv",
+      "tamanho_bytes": 23130712,
+      "sha256": "8b4dfaae0c0453c60cf866ce5aad82f824f985e230616f9f14306e180ecc0c06",
+      "ultima_modificacao_ons": "2025-03-31T22:10:25.730501"
+    },
+    {
+      "categoria": "despacho_termico",
+      "arquivo_local": "data/raw/despacho_termico/GERACAO_TERMICA_DESPACHO-2_2025_03.csv",
+      "url_origem": "https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/geracao_termica_despacho_2_ho/GERACAO_TERMICA_DESPACHO-2_2025_03.csv",
+      "tamanho_bytes": 26141812,
+      "sha256": "2734cfee102ae7c9ec1896ec79e95c94a1917b55bbc773410373d96c30907247",
+      "ultima_modificacao_ons": "2025-04-30T22:09:37.806613"
+    },
+    {
+      "categoria": "despacho_termico",
+      "arquivo_local": "data/raw/despacho_termico/GERACAO_TERMICA_DESPACHO-2_2025_04.csv",
+      "url_origem": "https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/geracao_termica_despacho_2_ho/GERACAO_TERMICA_DESPACHO-2_2025_04.csv",
+      "tamanho_bytes": 24877881,
+      "sha256": "811ba7efc3a1e5f49e909a4060faa42178e3f0b058d25cc4381ce3fb4a6b4358",
+      "ultima_modificacao_ons": "2025-05-31T22:10:20.150789"
+    },
+    {
+      "categoria": "despacho_termico",
+      "arquivo_local": "data/raw/despacho_termico/GERACAO_TERMICA_DESPACHO-2_2025_05.csv",
+      "url_origem": "https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/geracao_termica_despacho_2_ho/GERACAO_TERMICA_DESPACHO-2_2025_05.csv",
+      "tamanho_bytes": 25150874,
+      "sha256": "60326f7d1e44cc94bb8851509ba112a53ed23942d543f78c827689ce9c875380",
+      "ultima_modificacao_ons": "2025-06-30T22:09:32.668758"
+    },
+    {
+      "categoria": "despacho_termico",
+      "arquivo_local": "data/raw/despacho_termico/GERACAO_TERMICA_DESPACHO-2_2025_06.csv",
+      "url_origem": "https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/geracao_termica_despacho_2_ho/GERACAO_TERMICA_DESPACHO-2_2025_06.csv",
+      "tamanho_bytes": 25107343,
+      "sha256": "d8b614b875a4d84a232ff46f11a27bd4d17298f089d8247bd14290f4a93bc834",
+      "ultima_modificacao_ons": "2025-07-31T22:10:44.724160"
+    },
+    {
+      "categoria": "despacho_termico",
+      "arquivo_local": "data/raw/despacho_termico/GERACAO_TERMICA_DESPACHO-2_2025_07.csv",
+      "url_origem": "https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/geracao_termica_despacho_2_ho/GERACAO_TERMICA_DESPACHO-2_2025_07.csv",
+      "tamanho_bytes": 25853014,
+      "sha256": "6cd9611505105739b4bd50483cb5f8b605d90e8c8cb45dc53f9b719c92df1c43",
+      "ultima_modificacao_ons": "2025-08-31T22:11:12.014423"
+    },
+    {
+      "categoria": "despacho_termico",
+      "arquivo_local": "data/raw/despacho_termico/GERACAO_TERMICA_DESPACHO-2_2025_08.csv",
+      "url_origem": "https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/geracao_termica_despacho_2_ho/GERACAO_TERMICA_DESPACHO-2_2025_08.csv",
+      "tamanho_bytes": 25910641,
+      "sha256": "9d9874ba537a7a3a07aa6841dc1f8c544daca4971cded864ed78b5eb94556902",
+      "ultima_modificacao_ons": "2025-09-30T22:09:47.404190"
+    },
+    {
+      "categoria": "despacho_termico",
+      "arquivo_local": "data/raw/despacho_termico/GERACAO_TERMICA_DESPACHO-2_2025_09.csv",
+      "url_origem": "https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/geracao_termica_despacho_2_ho/GERACAO_TERMICA_DESPACHO-2_2025_09.csv",
+      "tamanho_bytes": 26209307,
+      "sha256": "cf4e54a1f88695040cabe16181738eda8a0ccebe2ac5c8fd530ff6da96c0f599",
+      "ultima_modificacao_ons": "2025-10-31T22:09:46.912788"
+    },
+    {
+      "categoria": "despacho_termico",
+      "arquivo_local": "data/raw/despacho_termico/GERACAO_TERMICA_DESPACHO-2_2025_10.csv",
+      "url_origem": "https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/geracao_termica_despacho_2_ho/GERACAO_TERMICA_DESPACHO-2_2025_10.csv",
+      "tamanho_bytes": 27531232,
+      "sha256": "443b1db88b576e6e2dc5905bc4c7a4f6b885c6e0deb7606914e77b69cb19b501",
+      "ultima_modificacao_ons": "2025-11-30T22:09:27.110802"
+    },
+    {
+      "categoria": "despacho_termico",
+      "arquivo_local": "data/raw/despacho_termico/GERACAO_TERMICA_DESPACHO-2_2025_11.csv",
+      "url_origem": "https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/geracao_termica_despacho_2_ho/GERACAO_TERMICA_DESPACHO-2_2025_11.csv",
+      "tamanho_bytes": 26659736,
+      "sha256": "c12db6ed9de6e63278ceb1510b69990bf6589d3d1ed65ab3bbde3fa87ee73d4a",
+      "ultima_modificacao_ons": "2025-12-31T22:10:09.760036"
+    },
+    {
+      "categoria": "despacho_termico",
+      "arquivo_local": "data/raw/despacho_termico/GERACAO_TERMICA_DESPACHO-2_2025_12.csv",
+      "url_origem": "https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/geracao_termica_despacho_2_ho/GERACAO_TERMICA_DESPACHO-2_2025_12.csv",
+      "tamanho_bytes": 27496395,
+      "sha256": "176e9bc21775444ba6d45b1cf2c17750de24a32a07c1cdbe82d981727878c537",
+      "ultima_modificacao_ons": "2026-01-31T22:14:49.665980"
+    },
+    {
+      "categoria": "despacho_termico",
+      "arquivo_local": "data/raw/despacho_termico/GERACAO_TERMICA_DESPACHO-2_2026_01.csv",
+      "url_origem": "https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/geracao_termica_despacho_2_ho/GERACAO_TERMICA_DESPACHO-2_2026_01.csv",
+      "tamanho_bytes": 33624783,
+      "sha256": "e901590c9696bc83ef4a1307a1c316338b1d8f57a7fe6ab1b8a42376377f92fa",
+      "ultima_modificacao_ons": "2026-10-14T18:02:23.568263"
+    },
+    {
+      "categoria": "despacho_termico",
+      "arquivo_local": "data/raw/despacho_termico/GERACAO_TERMICA_DESPACHO-2_2026_02.csv",
+      "url_origem": "https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/geracao_termica_despacho_2_ho/GERACAO_TERMICA_DESPACHO-2_2026_02.csv",
+      "tamanho_bytes": 29906283,
+      "sha256": "d304d1e6157560a2131f8e4c42e99fab6b7fb0f2fb7a1db065ab279a0f16671f",
+      "ultima_modificacao_ons": "2026-10-14T18:04:01.671511"
+    },
+    {
+      "categoria": "despacho_termico",
+      "arquivo_local": "data/raw/despacho_termico/GERACAO_TERMICA_DESPACHO-2_2026_03.csv",
+      "url_origem": "https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/geracao_termica_despacho_2_ho/GERACAO_TERMICA_DESPACHO-2_2026_03.csv",
+      "tamanho_bytes": 32959211,
+      "sha256": "db7895ac3f428444279eb43c2223509e75527f73cd174e4aed2bfea2f191f672",
+      "ultima_modificacao_ons": "2026-10-14T18:05:57.377739"
+    },
+    {
+      "categoria": "despacho_termico",
+      "arquivo_local": "data/raw/despacho_termico/GERACAO_TERMICA_DESPACHO-2_2026_04.csv",
+      "url_origem": "https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/geracao_termica_despacho_2_ho/GERACAO_TERMICA_DESPACHO-2_2026_04.csv",
+      "tamanho_bytes": 31697214,
+      "sha256": "05546f432a8418a901fd1c1acbe452826159efb10b977195180dfb79cb37274c",
+      "ultima_modificacao_ons": "2026-10-14T18:07:37.558964"
+    },
+    {
+      "categoria": "despacho_termico",
+      "arquivo_local": "data/raw/despacho_termico/GERACAO_TERMICA_DESPACHO-2_2026_05.csv",
+      "url_origem": "https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/geracao_termica_despacho_2_ho/GERACAO_TERMICA_DESPACHO-2_2026_05.csv",
+      "tamanho_bytes": 32990418,
+      "sha256": "4ed28d29e67202adbd109bc78766448d135c4945687eaaef3865089077292d97",
+      "ultima_modificacao_ons": "2026-06-30T22:07:14.843897"
+    },
+    {
+      "categoria": "despacho_termico",
+      "arquivo_local": "data/raw/despacho_termico/GERACAO_TERMICA_DESPACHO-2_2026_06.csv",
+      "url_origem": "https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/geracao_termica_despacho_2_ho/GERACAO_TERMICA_DESPACHO-2_2026_06.csv",
+      "tamanho_bytes": 31971329,
+      "sha256": "604c4a22466658a1cc3d7c9f6d4ddf626c9419c0786e6c8a6e76e07c1a449111",
+      "ultima_modificacao_ons": "2026-07-31T22:07:19.014689"
+    },
+    {
+      "categoria": "despacho_termico",
+      "arquivo_local": "data/raw/despacho_termico/GERACAO_TERMICA_DESPACHO-2_2026_07.csv",
+      "url_origem": "https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/geracao_termica_despacho_2_ho/GERACAO_TERMICA_DESPACHO-2_2026_07.csv",
+      "tamanho_bytes": 33046960,
+      "sha256": "6af23cc8ae289d0c1973d90e5472332197499d90fd7bd13ee61c1ba4c8951a08",
+      "ultima_modificacao_ons": "2026-08-31T22:07:37.747679"
+    },
+    {
+      "categoria": "despacho_termico",
+      "arquivo_local": "data/raw/despacho_termico/GERACAO_TERMICA_DESPACHO-2_2026_08.csv",
+      "url_origem": "https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/geracao_termica_despacho_2_ho/GERACAO_TERMICA_DESPACHO-2_2026_08.csv",
+      "tamanho_bytes": 34643791,
+      "sha256": "4ce0264f6ac62109241775ae226cc914b6264b2207f0ddd73081cb81ca2ef20e",
+      "ultima_modificacao_ons": "2026-10-22T12:29:48.649271"
+    },
+    {
+      "categoria": "despacho_termico",
+      "arquivo_local": "data/raw/despacho_termico/GERACAO_TERMICA_DESPACHO-2_2026_09.csv",
+      "url_origem": "https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/geracao_termica_despacho_2_ho/GERACAO_TERMICA_DESPACHO-2_2026_09.csv",
+      "tamanho_bytes": 33964248,
+      "sha256": "104e0a39b7ab5c4ee45b453fb1c51bbbb7d1c1f0cb7f88366c3060ae461442ac",
+      "ultima_modificacao_ons": "2026-10-31T22:08:23.607392"
+    },
+    {
+      "categoria": "despacho_termico",
+      "arquivo_local": "data/raw/despacho_termico/GERACAO_TERMICA_DESPACHO-2_2026_10.csv",
+      "url_origem": "https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/geracao_termica_despacho_2_ho/GERACAO_TERMICA_DESPACHO-2_2026_10.csv",
+      "tamanho_bytes": 35140138,
+      "sha256": "90100f95f27f69132bf3d63cb0f5a92e53b92b68eaf6a81e39002322be78e9aa",
+      "ultima_modificacao_ons": "2026-11-30T22:08:16.220213"
+    },
+    {
+      "categoria": "despacho_termico",
+      "arquivo_local": "data/raw/despacho_termico/GERACAO_TERMICA_DESPACHO-2_2026_11.csv",
+      "url_origem": "https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/geracao_termica_despacho_2_ho/GERACAO_TERMICA_DESPACHO-2_2026_11.csv",
+      "tamanho_bytes": 34814923,
+      "sha256": "325f4e0ead4e1ea0e5026441d6ce1d650ff4a193cad477b85c85233dbbe3e4cd",
+      "ultima_modificacao_ons": "2026-12-01T22:08:43.979300"
+    },
+    {
+      "categoria": "previsao_clima_rs",
+      "arquivo_local": "data/raw/previsao_clima_rs/previsao_candiota.csv",
+      "url_origem": "https://previous-runs-api.open-meteo.com/v1/forecast?latitude=-31.5578&longitude=-53.6736&hourly=temperature_2m_previous_day2%2Ctemperature_2m_previous_day3%2Cprecipitation_previous_day2%2Cprecipitation_previous_day3%2Cwind_speed_100m_previous_day2%2Cwind_speed_100m_previous_day3%2Cwind_speed_10m_previous_day2%2Cwind_speed_10m_previous_day3&timezone=America%2FSao_Paulo&start_date=2026-12-01&end_date=2026-12-16",
+      "tamanho_bytes": 1812628,
+      "sha256": "3b35aa14d2b312af7a26bc45e894fe6be7c80fe53d8b2c1280002263705d21fb",
+      "polo": "candiota",
+      "periodo": [
+        "2024-01-01",
+        "2026-12-16"
+      ],
+      "registros": 25944
+    },
+    {
+      "categoria": "previsao_clima_rs",
+      "arquivo_local": "data/raw/previsao_clima_rs/previsao_osorio.csv",
+      "url_origem": "https://previous-runs-api.open-meteo.com/v1/forecast?latitude=-29.89&longitude=-50.27&hourly=temperature_2m_previous_day2%2Ctemperature_2m_previous_day3%2Cprecipitation_previous_day2%2Cprecipitation_previous_day3%2Cwind_speed_100m_previous_day2%2Cwind_speed_100m_previous_day3%2Cwind_speed_10m_previous_day2%2Cwind_speed_10m_previous_day3&timezone=America%2FSao_Paulo&start_date=2026-12-01&end_date=2026-12-16",
+      "tamanho_bytes": 1738074,
+      "sha256": "e047185952bdad89b5b2895dc20f6f4bec0d01406379dc775eca670167451ccb",
+      "polo": "osorio",
+      "periodo": [
+        "2024-01-01",
+        "2026-12-16"
+      ],
+      "registros": 25944
+    },
+    {
+      "categoria": "previsao_clima_rs",
+      "arquivo_local": "data/raw/previsao_clima_rs/previsao_santa_vitoria_do_palmar.csv",
+      "url_origem": "https://previous-runs-api.open-meteo.com/v1/forecast?latitude=-33.52&longitude=-53.37&hourly=temperature_2m_previous_day2%2Ctemperature_2m_previous_day3%2Cprecipitation_previous_day2%2Cprecipitation_previous_day3%2Cwind_speed_100m_previous_day2%2Cwind_speed_100m_previous_day3%2Cwind_speed_10m_previous_day2%2Cwind_speed_10m_previous_day3&timezone=America%2FSao_Paulo&start_date=2026-12-01&end_date=2026-12-16",
+      "tamanho_bytes": 2184005,
+      "sha256": "bf20b662c106572021f2d44b0f924b7d50a37dea1a5b651594164811a2c5cffe",
+      "polo": "santa_vitoria_do_palmar",
+      "periodo": [
+        "2024-01-01",
+        "2026-12-16"
+      ],
+      "registros": 25944
+    },
+    {
+      "categoria": "geracao_horaria",
+      "arquivo_local": "data/raw/geracao_horaria/GERACAO_USINA-2_2023_01.csv",
+      "url_origem": "https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/geracao_usina_2_ho/GERACAO_USINA-2_2023_01.csv",
+      "tamanho_bytes": 60522286,
+      "sha256": "4cbf201f3800c5eb75fbdc3a99ab2f8a62672574a526276efce4406119bb036d",
+      "ultima_modificacao_ons": "2024-10-11T18:51:40.425399"
+    },
+    {
+      "categoria": "geracao_horaria",
+      "arquivo_local": "data/raw/geracao_horaria/GERACAO_USINA-2_2023_02.csv",
+      "url_origem": "https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/geracao_usina_2_ho/GERACAO_USINA-2_2023_02.csv",
+      "tamanho_bytes": 54261556,
+      "sha256": "3c3b318f268248ec8c397c71f885172f6b2b292590f89b02eb32a54430a3b22b",
+      "ultima_modificacao_ons": "2024-10-11T18:57:49.751928"
+    },
+    {
+      "categoria": "geracao_horaria",
+      "arquivo_local": "data/raw/geracao_horaria/GERACAO_USINA-2_2023_03.csv",
+      "url_origem": "https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/geracao_usina_2_ho/GERACAO_USINA-2_2023_03.csv",
+      "tamanho_bytes": 60328455,
+      "sha256": "7b3f569774b6f0b61b707265163dc29e25a129ba821cfec319cac317a7801ada",
+      "ultima_modificacao_ons": "2024-10-11T19:04:06.649885"
+    },
+    {
+      "categoria": "geracao_horaria",
+      "arquivo_local": "data/raw/geracao_horaria/GERACAO_USINA-2_2023_04.csv",
+      "url_origem": "https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/geracao_usina_2_ho/GERACAO_USINA-2_2023_04.csv",
+      "tamanho_bytes": 58840299,
+      "sha256": "b5bd1f6d49d1c7cedf629b13daf427ea715db406b42bf452a32252feb067f716",
+      "ultima_modificacao_ons": "2024-10-11T19:09:45.144722"
+    },
+    {
+      "categoria": "geracao_horaria",
+      "arquivo_local": "data/raw/geracao_horaria/GERACAO_USINA-2_2023_05.csv",
+      "url_origem": "https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/geracao_usina_2_ho/GERACAO_USINA-2_2023_05.csv",
+      "tamanho_bytes": 64477817,
+      "sha256": "854009930b04fea079b9ebe0a8479bdb731984f0bb55085c70a584d9302a11ed",
+      "ultima_modificacao_ons": "2024-10-11T19:16:13.132564"
+    },
+    {
+      "categoria": "geracao_horaria",
+      "arquivo_local": "data/raw/geracao_horaria/GERACAO_USINA-2_2023_06.csv",
+      "url_origem": "https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/geracao_usina_2_ho/GERACAO_USINA-2_2023_06.csv",
+      "tamanho_bytes": 62595942,
+      "sha256": "610e8a5418e2370d01c664565625c138266960c2fbfbe1fe57adfdce0ecf551b",
+      "ultima_modificacao_ons": "2024-10-11T19:23:05.780989"
+    },
+    {
+      "categoria": "geracao_horaria",
+      "arquivo_local": "data/raw/geracao_horaria/GERACAO_USINA-2_2023_07.csv",
+      "url_origem": "https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/geracao_usina_2_ho/GERACAO_USINA-2_2023_07.csv",
+      "tamanho_bytes": 64950894,
+      "sha256": "44eb41012bec53c43927001a0d63816a869bea8651f65367fb3b5a8ee9855951",
+      "ultima_modificacao_ons": "2024-10-11T19:29:26.707965"
+    },
+    {
+      "categoria": "geracao_horaria",
+      "arquivo_local": "data/raw/geracao_horaria/GERACAO_USINA-2_2023_08.csv",
+      "url_origem": "https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/geracao_usina_2_ho/GERACAO_USINA-2_2023_08.csv",
+      "tamanho_bytes": 65512537,
+      "sha256": "74cf056e38878a060f382f87ad7a34bba3ec260619d4ff9b10342d9b7e51247f",
+      "ultima_modificacao_ons": "2024-10-11T19:36:12.128914"
+    },
+    {
+      "categoria": "geracao_horaria",
+      "arquivo_local": "data/raw/geracao_horaria/GERACAO_USINA-2_2023_08.csv",
+      "url_origem": "https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/geracao_usina_2_ho/GERACAO_USINA-2_2023_08.csv",
+      "tamanho_bytes": 65512537,
+      "sha256": "74cf056e38878a060f382f87ad7a34bba3ec260619d4ff9b10342d9b7e51247f",
+      "ultima_modificacao_ons": null
+    },
+    {
+      "categoria": "geracao_horaria",
+      "arquivo_local": "data/raw/geracao_horaria/GERACAO_USINA-2_2023_09.csv",
+      "url_origem": "https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/geracao_usina_2_ho/GERACAO_USINA-2_2023_09.csv",
+      "tamanho_bytes": 63432605,
+      "sha256": "bb90aa47b2f80512e40dfd506973c2a2f4d7c0911f0c8cab0f5bba751a9405a4",
+      "ultima_modificacao_ons": "2024-10-11T19:42:23.900129"
+    },
+    {
+      "categoria": "geracao_horaria",
+      "arquivo_local": "data/raw/geracao_horaria/GERACAO_USINA-2_2023_10.csv",
+      "url_origem": "https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/geracao_usina_2_ho/GERACAO_USINA-2_2023_10.csv",
+      "tamanho_bytes": 65827046,
+      "sha256": "23c167d8485812a3677204d2e9dec76bbc2653bbca6bc24372407024a64c757a",
+      "ultima_modificacao_ons": "2024-10-11T19:48:22.320000"
+    },
+    {
+      "categoria": "geracao_horaria",
+      "arquivo_local": "data/raw/geracao_horaria/GERACAO_USINA-2_2023_11.csv",
+      "url_origem": "https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/geracao_usina_2_ho/GERACAO_USINA-2_2023_11.csv",
+      "tamanho_bytes": 63657594,
+      "sha256": "6e02aa4615bd59f89d32610cda3038cf9261a146fb41b8d86b2042fe851978ba",
+      "ultima_modificacao_ons": "2024-10-11T19:54:12.456988"
+    },
+    {
+      "categoria": "geracao_horaria",
+      "arquivo_local": "data/raw/geracao_horaria/GERACAO_USINA-2_2023_12.csv",
+      "url_origem": "https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/geracao_usina_2_ho/GERACAO_USINA-2_2023_12.csv",
+      "tamanho_bytes": 65975502,
+      "sha256": "477f0474dba5b2febf3fd0f1ba1a5e7ae332cfe89c4465293861457c1fa2ede5",
+      "ultima_modificacao_ons": "2024-10-11T20:00:52.646825"
+    },
+    {
+      "categoria": "geracao_horaria",
+      "arquivo_local": "data/raw/geracao_horaria/GERACAO_USINA-2_2024_01.csv",
+      "url_origem": "https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/geracao_usina_2_ho/GERACAO_USINA-2_2024_01.csv",
+      "tamanho_bytes": 66077960,
+      "sha256": "bbec272ac08fe5190b0ee8826a976643a1489c8d71ef25b75ea319cc05367058",
+      "ultima_modificacao_ons": "2025-02-13T18:21:04.603242"
+    },
+    {
+      "categoria": "geracao_horaria",
+      "arquivo_local": "data/raw/geracao_horaria/GERACAO_USINA-2_2024_02.csv",
+      "url_origem": "https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/geracao_usina_2_ho/GERACAO_USINA-2_2024_02.csv",
+      "tamanho_bytes": 62389440,
+      "sha256": "4fe609a1a7208ffb05c522e5eeafcb66cc6c33f8e79a6c58790082b006524c9d",
+      "ultima_modificacao_ons": "2025-02-13T18:28:27.336498"
+    },
+    {
+      "categoria": "geracao_horaria",
+      "arquivo_local": "data/raw/geracao_horaria/GERACAO_USINA-2_2024_03.csv",
+      "url_origem": "https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/geracao_usina_2_ho/GERACAO_USINA-2_2024_03.csv",
+      "tamanho_bytes": 67008083,
+      "sha256": "94499fd8ed4aa104f6605f35f4e8183b371de82eea71fd04a7d50cd5e35c697a",
+      "ultima_modificacao_ons": "2025-02-13T18:37:25.906382"
+    },
+    {
+      "categoria": "geracao_horaria",
+      "arquivo_local": "data/raw/geracao_horaria/GERACAO_USINA-2_2024_04.csv",
+      "url_origem": "https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/geracao_usina_2_ho/GERACAO_USINA-2_2024_04.csv",
+      "tamanho_bytes": 65098799,
+      "sha256": "b660f9dcaa18415b4a1c4d65aeaa13db0fa876f825928478c979ea4183f38c52",
+      "ultima_modificacao_ons": "2025-02-13T18:44:34.646555"
+    },
+    {
+      "categoria": "geracao_horaria",
+      "arquivo_local": "data/raw/geracao_horaria/GERACAO_USINA-2_2024_05.csv",
+      "url_origem": "https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/geracao_usina_2_ho/GERACAO_USINA-2_2024_05.csv",
+      "tamanho_bytes": 67388300,
+      "sha256": "4874f8884d530fe09236315a57c0b454ec510441b7d1e8593fb6119d94c0d166",
+      "ultima_modificacao_ons": "2025-02-13T18:53:48.069226"
+    },
+    {
+      "categoria": "geracao_horaria",
+      "arquivo_local": "data/raw/geracao_horaria/GERACAO_USINA-2_2024_06.csv",
+      "url_origem": "https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/geracao_usina_2_ho/GERACAO_USINA-2_2024_06.csv",
+      "tamanho_bytes": 65367240,
+      "sha256": "9d130a47ab2ae59c18dd1524f608c4966e3ee33e9939b66e4d4cc1406fded718",
+      "ultima_modificacao_ons": "2025-02-13T19:02:41.527838"
+    },
+    {
+      "categoria": "geracao_horaria",
+      "arquivo_local": "data/raw/geracao_horaria/GERACAO_USINA-2_2024_07.csv",
+      "url_origem": "https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/geracao_usina_2_ho/GERACAO_USINA-2_2024_07.csv",
+      "tamanho_bytes": 67777319,
+      "sha256": "b2feb0d5f1522aa33cdfdc6d74fbf5af9833ff51774a7fcaa00f55244e1ed2ab",
+      "ultima_modificacao_ons": "2025-02-13T19:10:51.726087"
+    },
+    {
+      "categoria": "geracao_horaria",
+      "arquivo_local": "data/raw/geracao_horaria/GERACAO_USINA-2_2024_08.csv",
+      "url_origem": "https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/geracao_usina_2_ho/GERACAO_USINA-2_2024_08.csv",
+      "tamanho_bytes": 67964590,
+      "sha256": "8be9b316e124e74a7b4928f4fef96d8d3992c87eb658e83ca83a1ee5c94f4959",
+      "ultima_modificacao_ons": "2025-02-13T19:18:45.331526"
+    },
+    {
+      "categoria": "geracao_horaria",
+      "arquivo_local": "data/raw/geracao_horaria/GERACAO_USINA-2_2024_09.csv",
+      "url_origem": "https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/geracao_usina_2_ho/GERACAO_USINA-2_2024_09.csv",
+      "tamanho_bytes": 65749753,
+      "sha256": "9b3c46eada5fc6b77b5860fb9a6dd152eff2378c1c48a18b602f9abb6c90793d",
+      "ultima_modificacao_ons": "2025-02-13T19:26:10.989879"
+    },
+    {
+      "categoria": "geracao_horaria",
+      "arquivo_local": "data/raw/geracao_horaria/GERACAO_USINA-2_2024_10.csv",
+      "url_origem": "https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/geracao_usina_2_ho/GERACAO_USINA-2_2024_10.csv",
+      "tamanho_bytes": 67785199,
+      "sha256": "22c2d0770432f8830712767c55de308e4db367c9a5315beff36596e5b89b4096",
+      "ultima_modificacao_ons": "2025-02-13T19:33:06.727082"
+    },
+    {
+      "categoria": "geracao_horaria",
+      "arquivo_local": "data/raw/geracao_horaria/GERACAO_USINA-2_2024_11.csv",
+      "url_origem": "https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/geracao_usina_2_ho/GERACAO_USINA-2_2024_11.csv",
+      "tamanho_bytes": 65655576,
+      "sha256": "70f6b642998f88afca423d22a3443629507e5f4a57477dfda047d3230d5d3b54",
+      "ultima_modificacao_ons": "2025-02-13T19:41:00.224151"
+    },
+    {
+      "categoria": "geracao_horaria",
+      "arquivo_local": "data/raw/geracao_horaria/GERACAO_USINA-2_2024_12.csv",
+      "url_origem": "https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/geracao_usina_2_ho/GERACAO_USINA-2_2024_12.csv",
+      "tamanho_bytes": 68036021,
+      "sha256": "688515b968f93a9ff649322a0972ffcef5d9e5f92bbfc96fdddbc44cea58f7e2",
+      "ultima_modificacao_ons": "2025-02-13T19:49:24.228741"
+    },
+    {
+      "categoria": "geracao_horaria",
+      "arquivo_local": "data/raw/geracao_horaria/GERACAO_USINA-2_2025_01.csv",
+      "url_origem": "https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/geracao_usina_2_ho/GERACAO_USINA-2_2025_01.csv",
+      "tamanho_bytes": 67916532,
+      "sha256": "f0b438ff0b37da269e70f3644046660aa1e365c5b26bdf5d22865919fee6470e",
+      "ultima_modificacao_ons": "2025-02-28T22:14:33.551251"
+    },
+    {
+      "categoria": "geracao_horaria",
+      "arquivo_local": "data/raw/geracao_horaria/GERACAO_USINA-2_2025_02.csv",
+      "url_origem": "https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/geracao_usina_2_ho/GERACAO_USINA-2_2025_02.csv",
+      "tamanho_bytes": 61307068,
+      "sha256": "4ca2dcb9e1fac2c8d57aa69a861bee5b81f03afb910ba6fdad4c751db18304e4",
+      "ultima_modificacao_ons": "2025-03-31T22:19:05.162277"
+    },
+    {
+      "categoria": "geracao_horaria",
+      "arquivo_local": "data/raw/geracao_horaria/GERACAO_USINA-2_2025_03.csv",
+      "url_origem": "https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/geracao_usina_2_ho/GERACAO_USINA-2_2025_03.csv",
+      "tamanho_bytes": 67911449,
+      "sha256": "b4f3a5d3a5e996a0bd14338526c8a14cda5661830811cd37837cc4797caf7979",
+      "ultima_modificacao_ons": "2025-04-30T22:17:20.966922"
+    },
+    {
+      "categoria": "geracao_horaria",
+      "arquivo_local": "data/raw/geracao_horaria/GERACAO_USINA-2_2025_04.csv",
+      "url_origem": "https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/geracao_usina_2_ho/GERACAO_USINA-2_2025_04.csv",
+      "tamanho_bytes": 66586060,
+      "sha256": "7526dd1426a8e5020b595ba41c3c1d5d4a138395de05d84909113dfaf22ff255",
+      "ultima_modificacao_ons": "2025-05-31T15:16:00.155482"
+    },
+    {
+      "categoria": "geracao_horaria",
+      "arquivo_local": "data/raw/geracao_horaria/GERACAO_USINA-2_2025_05.csv",
+      "url_origem": "https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/geracao_usina_2_ho/GERACAO_USINA-2_2025_05.csv",
+      "tamanho_bytes": 68739355,
+      "sha256": "d461b78c0a0177d8da7ff3b9b38e0daefa9a302bb5a32dcc83e29bdf436bbdd0",
+      "ultima_modificacao_ons": "2025-06-30T22:14:11.094442"
+    },
+    {
+      "categoria": "geracao_horaria",
+      "arquivo_local": "data/raw/geracao_horaria/GERACAO_USINA-2_2025_06.csv",
+      "url_origem": "https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/geracao_usina_2_ho/GERACAO_USINA-2_2025_06.csv",
+      "tamanho_bytes": 66634138,
+      "sha256": "0893ed9dffae48b1506a98a438c2f4d581ab1df5071558296437cafba97152de",
+      "ultima_modificacao_ons": "2025-07-31T22:21:47.388955"
+    },
+    {
+      "categoria": "geracao_horaria",
+      "arquivo_local": "data/raw/geracao_horaria/GERACAO_USINA-2_2025_07.csv",
+      "url_origem": "https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/geracao_usina_2_ho/GERACAO_USINA-2_2025_07.csv",
+      "tamanho_bytes": 69039918,
+      "sha256": "3dee1910c1e7bbf3d614f7447687a97451d81450ca418cee13d1916c00855489",
+      "ultima_modificacao_ons": "2025-08-31T22:17:11.155134"
+    },
+    {
+      "categoria": "geracao_horaria",
+      "arquivo_local": "data/raw/geracao_horaria/GERACAO_USINA-2_2025_08.csv",
+      "url_origem": "https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/geracao_usina_2_ho/GERACAO_USINA-2_2025_08.csv",
+      "tamanho_bytes": 69011679,
+      "sha256": "6439bd8e696c5c7a31e744397d3ec0b1050aa60eb4210b4162fb819ca455bff0",
+      "ultima_modificacao_ons": "2025-09-30T22:15:11.695403"
+    },
+    {
+      "categoria": "geracao_horaria",
+      "arquivo_local": "data/raw/geracao_horaria/GERACAO_USINA-2_2025_09.csv",
+      "url_origem": "https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/geracao_usina_2_ho/GERACAO_USINA-2_2025_09.csv",
+      "tamanho_bytes": 64419532,
+      "sha256": "99cd4132e8eeb7176a475f78cd5a6fa37715a1b3f65c02f6224bd7b31c3af88f",
+      "ultima_modificacao_ons": "2025-10-31T22:16:08.240525"
+    },
+    {
+      "categoria": "geracao_horaria",
+      "arquivo_local": "data/raw/geracao_horaria/GERACAO_USINA-2_2025_10.csv",
+      "url_origem": "https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/geracao_usina_2_ho/GERACAO_USINA-2_2025_10.csv",
+      "tamanho_bytes": 63550651,
+      "sha256": "9d5ea40798aed0fbe6b0ea11467961d4670ab2345b168f269c4c49bea75701ff",
+      "ultima_modificacao_ons": "2025-11-30T22:14:36.917762"
+    },
+    {
+      "categoria": "geracao_horaria",
+      "arquivo_local": "data/raw/geracao_horaria/GERACAO_USINA-2_2025_11.csv",
+      "url_origem": "https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/geracao_usina_2_ho/GERACAO_USINA-2_2025_11.csv",
+      "tamanho_bytes": 61891309,
+      "sha256": "96efb83c6f3cccd68412d339f5e752e818f88d5ef3d83c9179530bb9f13b39f1",
+      "ultima_modificacao_ons": "2025-12-31T22:12:48.905271"
+    },
+    {
+      "categoria": "geracao_horaria",
+      "arquivo_local": "data/raw/geracao_horaria/GERACAO_USINA-2_2025_12.csv",
+      "url_origem": "https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/geracao_usina_2_ho/GERACAO_USINA-2_2025_12.csv",
+      "tamanho_bytes": 63754889,
+      "sha256": "ac1f748ef6d0482fe3d4cd5ab858cecbf82d984b6d396713d727b2fbe35449ec",
+      "ultima_modificacao_ons": "2026-01-31T22:16:36.312555"
+    },
+    {
+      "categoria": "geracao_horaria",
+      "arquivo_local": "data/raw/geracao_horaria/GERACAO_USINA-2_2026_01.csv",
+      "url_origem": "https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/geracao_usina_2_ho/GERACAO_USINA-2_2026_01.csv",
+      "tamanho_bytes": 64892398,
+      "sha256": "6bfc7726f23560932c5e6e668ad73202338fe44783da2403c33915bcf3945a76",
+      "ultima_modificacao_ons": "2026-02-28T22:17:41.740516"
+    },
+    {
+      "categoria": "geracao_horaria",
+      "arquivo_local": "data/raw/geracao_horaria/GERACAO_USINA-2_2026_02.csv",
+      "url_origem": "https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/geracao_usina_2_ho/GERACAO_USINA-2_2026_02.csv",
+      "tamanho_bytes": 58977998,
+      "sha256": "144b5681b867044c2db80e3aa190c6c26a22d66a35bc49b352501e81f6021236",
+      "ultima_modificacao_ons": "2026-03-31T22:16:53.170779"
+    },
+    {
+      "categoria": "geracao_horaria",
+      "arquivo_local": "data/raw/geracao_horaria/GERACAO_USINA-2_2026_03.csv",
+      "url_origem": "https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/geracao_usina_2_ho/GERACAO_USINA-2_2026_03.csv",
+      "tamanho_bytes": 64363543,
+      "sha256": "d5c2e3589a8226b9c2e9bbaca971fac1397898a63d664d00a909fa05bbcab4b5",
+      "ultima_modificacao_ons": "2026-04-30T22:48:39.935310"
+    },
+    {
+      "categoria": "geracao_horaria",
+      "arquivo_local": "data/raw/geracao_horaria/GERACAO_USINA-2_2026_04.csv",
+      "url_origem": "https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/geracao_usina_2_ho/GERACAO_USINA-2_2026_04.csv",
+      "tamanho_bytes": 62102671,
+      "sha256": "6624d441826d82547dba7da9ed7b49f2d75bc73d18dc81a8d9be89328f4f4dcf",
+      "ultima_modificacao_ons": "2026-05-31T22:16:19.111969"
+    },
+    {
+      "categoria": "geracao_horaria",
+      "arquivo_local": "data/raw/geracao_horaria/GERACAO_USINA-2_2026_03.csv",
+      "url_origem": "https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/geracao_usina_2_ho/GERACAO_USINA-2_2026_03.csv",
+      "tamanho_bytes": 64363543,
+      "sha256": "d5c2e3589a8226b9c2e9bbaca971fac1397898a63d664d00a909fa05bbcab4b5",
+      "ultima_modificacao_ons": null
+    },
+    {
+      "categoria": "geracao_horaria",
+      "arquivo_local": "data/raw/geracao_horaria/GERACAO_USINA-2_2026_05.csv",
+      "url_origem": "https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/geracao_usina_2_ho/GERACAO_USINA-2_2026_05.csv",
+      "tamanho_bytes": 70872586,
+      "sha256": "d5baa7072eb0f716324c70153c797d0984bb60ea0ff219cbdb9cfa52d4946957",
+      "ultima_modificacao_ons": "2026-06-30T22:09:44.109382"
+    },
+    {
+      "categoria": "geracao_horaria",
+      "arquivo_local": "data/raw/geracao_horaria/GERACAO_USINA-2_2026_06.csv",
+      "url_origem": "https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/geracao_usina_2_ho/GERACAO_USINA-2_2026_06.csv",
+      "tamanho_bytes": 66745382,
+      "sha256": "f16ac24f0f14c7478740f580a06cd43f66529af0ad2c385039de89f8a33ca31b",
+      "ultima_modificacao_ons": "2026-07-31T22:08:08.249064"
+    },
+    {
+      "categoria": "geracao_horaria",
+      "arquivo_local": "data/raw/geracao_horaria/GERACAO_USINA-2_2026_07.csv",
+      "url_origem": "https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/geracao_usina_2_ho/GERACAO_USINA-2_2026_07.csv",
+      "tamanho_bytes": 69225463,
+      "sha256": "e03acd1d754305b9ec0e812660ea99df75ccafd405ff3f503d217a223e3c44a1",
+      "ultima_modificacao_ons": "2026-08-31T22:08:20.527099"
+    },
+    {
+      "categoria": "geracao_horaria",
+      "arquivo_local": "data/raw/geracao_horaria/GERACAO_USINA-2_2026_08.csv",
+      "url_origem": "https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/geracao_usina_2_ho/GERACAO_USINA-2_2026_08.csv",
+      "tamanho_bytes": 69588354,
+      "sha256": "0d3b07c5b5d2b8f5763aadc3da5b1a976349075f6e1caba80b5d3c4ff3423323",
+      "ultima_modificacao_ons": "2026-09-30T22:08:22.944443"
+    },
+    {
+      "categoria": "geracao_horaria",
+      "arquivo_local": "data/raw/geracao_horaria/GERACAO_USINA-2_2026_09.csv",
+      "url_origem": "https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/geracao_usina_2_ho/GERACAO_USINA-2_2026_09.csv",
+      "tamanho_bytes": 67400547,
+      "sha256": "236daab58502f3f28062697b0a1ea647a2ed7047422604eb01336e180c41b961",
+      "ultima_modificacao_ons": "2026-10-31T22:08:36.587198"
+    },
+    {
+      "categoria": "geracao_horaria",
+      "arquivo_local": "data/raw/geracao_horaria/GERACAO_USINA-2_2026_10.csv",
+      "url_origem": "https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/geracao_usina_2_ho/GERACAO_USINA-2_2026_10.csv",
+      "tamanho_bytes": 69749695,
+      "sha256": "eafad6b12d24755ed4437d0818f044325f0a764f7ffe36e0043e84f54342001b",
+      "ultima_modificacao_ons": "2026-11-30T22:09:49.219819"
+    },
+    {
+      "categoria": "geracao_horaria",
+      "arquivo_local": "data/raw/geracao_horaria/GERACAO_USINA-2_2026_11.csv",
+      "url_origem": "https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/geracao_usina_2_ho/GERACAO_USINA-2_2026_11.csv",
+      "tamanho_bytes": 65126429,
+      "sha256": "69845f4367de52d09880c3249faa1014823f5d269ec489c4fa229d8949409edf",
+      "ultima_modificacao_ons": "2026-12-13T22:07:56.864219"
+    },
+    {
+      "categoria": "geracao_horaria",
+      "arquivo_local": "data/raw/geracao_horaria/GERACAO_USINA-2_2026_12.csv",
+      "url_origem": "https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/geracao_usina_2_ho/GERACAO_USINA-2_2026_12.csv",
+      "tamanho_bytes": 25904407,
+      "sha256": "8b4c83c2a2dcc20a269c4c263b62744ce6f434f7b99c7370eea68dd0dc8f6168",
+      "ultima_modificacao_ons": "2026-12-13T22:05:32.289691"
+    },
+    {
+      "categoria": "carga_energia",
+      "arquivo_local": "data/raw/carga_energia/CARGA_ENERGIA_2023.csv",
+      "url_origem": "https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/carga_energia_di/CARGA_ENERGIA_2023.csv",
+      "tamanho_bytes": 54637,
+      "sha256": "65eee344d63d5d503d639cd740aebd921c87edcb04fab971fdf2279f08876883",
+      "ultima_modificacao_ons": "2025-07-28T15:33:48.785627"
+    },
+    {
+      "categoria": "carga_energia",
+      "arquivo_local": "data/raw/carga_energia/CARGA_ENERGIA_2024.csv",
+      "url_origem": "https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/carga_energia_di/CARGA_ENERGIA_2024.csv",
+      "tamanho_bytes": 54654,
+      "sha256": "e2efd55f73617e1e2f4195681e69677eb785b3b948becd1e92f4f98deb7585b0",
+      "ultima_modificacao_ons": "2025-07-28T15:34:13.022869"
+    },
+    {
+      "categoria": "carga_energia",
+      "arquivo_local": "data/raw/carga_energia/CARGA_ENERGIA_2025.csv",
+      "url_origem": "https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/carga_energia_di/CARGA_ENERGIA_2025.csv",
+      "tamanho_bytes": 54504,
+      "sha256": "18d5f6ad9a8648c6758067fddd866ea5ab798a8e42b45679726b0d84a7ff91a6",
+      "ultima_modificacao_ons": "2026-01-31T22:01:25.205259"
+    },
+    {
+      "categoria": "carga_energia",
+      "arquivo_local": "data/raw/carga_energia/CARGA_ENERGIA_2026.csv",
+      "url_origem": "https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/carga_energia_di/CARGA_ENERGIA_2026.csv",
+      "tamanho_bytes": 56456,
+      "sha256": "487d7820004abeac2256fdd90bb7ef402e794e1219843eeb4cbeff1036027279",
+      "ultima_modificacao_ons": "2026-12-13T22:01:04.580431"
+    },
+    {
+      "categoria": "cmo_semi_horario",
+      "arquivo_local": "data/raw/cmo_semi_horario/CMO_SEMIHORARIO_2023.csv",
+      "url_origem": "https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/cmo_tm/CMO_SEMIHORARIO_2023.csv",
+      "tamanho_bytes": 2250619,
+      "sha256": "8b148a0eba730a2dd06a4509ceb7c8c5b0712cdb544a100f89b23f4c4ae12b8d",
+      "ultima_modificacao_ons": "2025-02-13T18:07:04.285558"
+    },
+    {
+      "categoria": "cmo_semi_horario",
+      "arquivo_local": "data/raw/cmo_semi_horario/CMO_SEMIHORARIO_2024.csv",
+      "url_origem": "https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/cmo_tm/CMO_SEMIHORARIO_2024.csv",
+      "tamanho_bytes": 2420627,
+      "sha256": "73a6e3a792e148d9b2b5022a72a629fa94745d9d3bcee3382bb252d9641d8a44",
+      "ultima_modificacao_ons": "2025-02-13T18:07:55.607874"
+    },
+    {
+      "categoria": "cmo_semi_horario",
+      "arquivo_local": "data/raw/cmo_semi_horario/CMO_SEMIHORARIO_2025.csv",
+      "url_origem": "https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/cmo_tm/CMO_SEMIHORARIO_2025.csv",
+      "tamanho_bytes": 2483299,
+      "sha256": "82262cb89a9694246686a9e24545c0bf4bc2c43d31bac28b4d9079077d337cae",
+      "ultima_modificacao_ons": "2026-01-31T22:02:03.913975"
+    },
+    {
+      "categoria": "cmo_semi_horario",
+      "arquivo_local": "data/raw/cmo_semi_horario/CMO_SEMIHORARIO_2026.csv",
+      "url_origem": "https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/cmo_tm/CMO_SEMIHORARIO_2026.csv",
+      "tamanho_bytes": 2343263,
+      "sha256": "d775f26493aebf4126d617f0df44149cc45d753bb0863a76324a5ebd85232656",
+      "ultima_modificacao_ons": "2026-12-13T22:01:36.638341"
+    },
+    {
+      "categoria": "ear_subsistema",
+      "arquivo_local": "data/raw/ear_subsistema/EAR_DIARIO_SUBSISTEMA_2023.csv",
+      "url_origem": "https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/ear_subsistema_di/EAR_DIARIO_SUBSISTEMA_2023.csv",
+      "tamanho_bytes": 71609,
+      "sha256": "54aa64594b08a9edde3f7998e14a42ebdd94f98a698a603025d83780b2f4f601",
+      "ultima_modificacao_ons": "2026-10-30T22:08:54.312886"
+    },
+    {
+      "categoria": "ear_subsistema",
+      "arquivo_local": "data/raw/ear_subsistema/EAR_DIARIO_SUBSISTEMA_2024.csv",
+      "url_origem": "https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/ear_subsistema_di/EAR_DIARIO_SUBSISTEMA_2024.csv",
+      "tamanho_bytes": 71660,
+      "sha256": "b6a8b1a4b15a329d8d1b10edb3a66c8aaaafd205d3ab836bddbbbc352c2501f3",
+      "ultima_modificacao_ons": "2026-10-30T22:09:14.407719"
+    },
+    {
+      "categoria": "ear_subsistema",
+      "arquivo_local": "data/raw/ear_subsistema/EAR_DIARIO_SUBSISTEMA_2025.csv",
+      "url_origem": "https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/ear_subsistema_di/EAR_DIARIO_SUBSISTEMA_2025.csv",
+      "tamanho_bytes": 71449,
+      "sha256": "289726444477b5904730cc30116bf73574fa594d7481c7ec04138794eddc8b19",
+      "ultima_modificacao_ons": "2026-10-30T22:09:33.454298"
+    },
+    {
+      "categoria": "ear_subsistema",
+      "arquivo_local": "data/raw/ear_subsistema/EAR_DIARIO_SUBSISTEMA_2026.csv",
+      "url_origem": "https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/ear_subsistema_di/EAR_DIARIO_SUBSISTEMA_2026.csv",
+      "tamanho_bytes": 67743,
+      "sha256": "f5da81685836dd4e232f8e51f74fd73bd7b9a54eb0e137506481448c57df9d45",
+      "ultima_modificacao_ons": "2026-12-13T22:02:00.443636"
+    },
+    {
+      "categoria": "ena_subsistema",
+      "arquivo_local": "data/raw/ena_subsistema/ENA_DIARIO_SUBSISTEMA_2023.csv",
+      "url_origem": "https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/ena_subsistema_di/ENA_DIARIO_SUBSISTEMA_2023.csv",
+      "tamanho_bytes": 92580,
+      "sha256": "c83df7414f53979ab524623b2bae488dcc5f8b6891a8e15ad0604cf97ee3fd78",
+      "ultima_modificacao_ons": "2026-10-30T22:09:14.113444"
+    },
+    {
+      "categoria": "ena_subsistema",
+      "arquivo_local": "data/raw/ena_subsistema/ENA_DIARIO_SUBSISTEMA_2024.csv",
+      "url_origem": "https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/ena_subsistema_di/ENA_DIARIO_SUBSISTEMA_2024.csv",
+      "tamanho_bytes": 92778,
+      "sha256": "d04b780d7ad0ff4534c2a02f92811fad07649ce0759a808083d408282642c381",
+      "ultima_modificacao_ons": "2026-10-30T22:09:34.412193"
+    },
+    {
+      "categoria": "ena_subsistema",
+      "arquivo_local": "data/raw/ena_subsistema/ENA_DIARIO_SUBSISTEMA_2025.csv",
+      "url_origem": "https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/ena_subsistema_di/ENA_DIARIO_SUBSISTEMA_2025.csv",
+      "tamanho_bytes": 92203,
+      "sha256": "04369568b9356872a9d8a14f86f824562e2b25798f0f48f48331ca3e1bc11e7b",
+      "ultima_modificacao_ons": "2026-10-30T22:09:56.370731"
+    },
+    {
+      "categoria": "ena_subsistema",
+      "arquivo_local": "data/raw/ena_subsistema/ENA_DIARIO_SUBSISTEMA_2026.csv",
+      "url_origem": "https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/ena_subsistema_di/ENA_DIARIO_SUBSISTEMA_2026.csv",
+      "tamanho_bytes": 87715,
+      "sha256": "b21b2498681b54032cc02c305a93a7c96674ed5eff704cc2a1c84226435f20e4",
+      "ultima_modificacao_ons": "2026-12-13T22:02:21.958134"
+    },
+    {
+      "categoria": "clima_rs",
+      "arquivo_local": "data/raw/clima_rs/clima_horario_candiota.csv",
+      "url_origem": "https://archive-api.open-meteo.com/v1/archive?latitude=-31.5578&longitude=-53.6736&start_date=2023-01-01&end_date=2026-12-09&hourly=temperature_2m%2Crelative_humidity_2m%2Cwind_speed_10m%2Csurface_pressure&timezone=America%2FSao_Paulo",
+      "tamanho_bytes": 1541117,
+      "sha256": "4d9993efbafcd70e0eecbf21375dc3c8ad1de53ec9129157608022ad0d3b9294",
+      "polo": "candiota",
+      "periodo": [
+        "2023-01-01",
+        "2026-12-09"
+      ],
+      "registros": 34536
+    },
+    {
+      "categoria": "clima_rs",
+      "arquivo_local": "data/raw/clima_rs/clima_horario_canoas.csv",
+      "url_origem": "https://archive-api.open-meteo.com/v1/archive?latitude=-29.9178&longitude=-51.1836&start_date=2023-01-01&end_date=2026-12-09&hourly=temperature_2m%2Crelative_humidity_2m%2Cwind_speed_10m%2Csurface_pressure&timezone=America%2FSao_Paulo",
+      "tamanho_bytes": 1498522,
+      "sha256": "0cefcb4e54fbd898a9a9944fbb3f3fb44ca85a33989e3884e6da6c264f8d574e",
+      "polo": "canoas",
+      "periodo": [
+        "2023-01-01",
+        "2026-12-09"
+      ],
+      "registros": 34536
+    },
+    {
+      "categoria": "clima_rs_recente",
+      "arquivo_local": "data/raw/clima_rs/clima_recente_candiota.csv",
+      "url_origem": "https://api.open-meteo.com/v1/forecast?latitude=-31.5578&longitude=-53.6736&hourly=temperature_2m%2Crelative_humidity_2m%2Cwind_speed_10m%2Csurface_pressure&timezone=America%2FSao_Paulo&past_days=10&forecast_days=1",
+      "tamanho_bytes": 4822,
+      "sha256": "bf2a3a48d336863a0c00c4d834b738a6047d6726e40bcf1104d168c5e8e5353c",
+      "polo": "candiota",
+      "periodo": [
+        "2026-12-10T00:00",
+        "2026-12-14T09:00"
+      ],
+      "registros": 106
+    },
+    {
+      "categoria": "clima_rs_recente",
+      "arquivo_local": "data/raw/clima_rs/clima_recente_canoas.csv",
+      "url_origem": "https://api.open-meteo.com/v1/forecast?latitude=-29.9178&longitude=-51.1836&hourly=temperature_2m%2Crelative_humidity_2m%2Cwind_speed_10m%2Csurface_pressure&timezone=America%2FSao_Paulo&past_days=10&forecast_days=1",
+      "tamanho_bytes": 4711,
+      "sha256": "bc41907c27db55d30449662063a837f23a419b4b30f9ac498ef00dbf7578bb9f",
+      "polo": "canoas",
+      "periodo": [
+        "2026-12-10T00:00",
+        "2026-12-14T09:00"
+      ],
+      "registros": 106
+    }
+  ],
+  "fontes": {
+    "geracao_horaria": {
+      "fonte": "Portal Dados Abertos ONS (dados.ons.org.br)",
+      "coletado_em_utc": "2026-12-14T12:41:30.590568+00:00"
+    },
+    "carga_energia": {
+      "fonte": "Portal Dados Abertos ONS (dados.ons.org.br)",
+      "coletado_em_utc": "2026-12-14T12:41:30.590606+00:00"
+    },
+    "cmo_semi_horario": {
+      "fonte": "Portal Dados Abertos ONS (dados.ons.org.br)",
+      "coletado_em_utc": "2026-12-14T12:41:30.590613+00:00"
+    },
+    "ear_subsistema": {
+      "fonte": "Portal Dados Abertos ONS (dados.ons.org.br)",
+      "coletado_em_utc": "2026-12-14T12:45:08.494253+00:00"
+    },
+    "ena_subsistema": {
+      "fonte": "Portal Dados Abertos ONS (dados.ons.org.br)",
+      "coletado_em_utc": "2026-12-14T12:45:08.494288+00:00"
+    },
+    "clima_rs": {
+      "fonte": "Open-Meteo Historical Weather API",
+      "coletado_em_utc": "2026-12-14T12:45:52.230006+00:00"
+    },
+    "despacho_termico": {
+      "fonte": "Portal Dados Abertos ONS — Geração Térmica por Motivo de Despacho",
+      "coletado_em_utc": "2026-12-02T14:47:58.611082+00:00"
+    },
+    "clima_rs_recente": {
+      "fonte": "Open-Meteo Forecast API (somente horas passadas)",
+      "coletado_em_utc": "2026-12-14T12:45:58.276232+00:00"
+    },
+    "previsao_clima_rs": {
+      "fonte": "Open-Meteo Previous Runs API (previsões já emitidas)",
+      "coletado_em_utc": "2026-12-14T12:28:01.592800+00:00"
+    }
+  }
+}
