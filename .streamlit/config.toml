@@ -1,0 +1,8 @@
+# Vai em .streamlit/config.toml na raiz do repositório (o projeto não aceita pastas ocultas).
+# Tema do painel (ver APP.md): céu claro do pampa, tinta ardósia, índigo noturno
+[theme]
+base = "light"
+primaryColor = "#2F4B7C"
+backgroundColor = "#F4F7F8"
+secondaryBackgroundColor = "#E6EDEF"
+textColor = "#1F2A2E"
