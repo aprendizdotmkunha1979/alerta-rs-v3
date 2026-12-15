@@ -892,7 +892,8 @@ Brier de 0,199: quase empate na validação. Teste com 15 inícios reais.
 
 **Auditoria no prazo:** com os dados do ONS parados, a hora mais recente para prever era 11/12
 10h, e a janela dela terminou em 13/12 10h. Uma previsão registrada em 14/12 com esses dados
-seria posterior à própria janela.
+seria posterior à própria janela. **Conferido em 15/12:** não aconteceu. A previsão de 14/12
+(11:06) foi feita com dados atualizados e vale até 16/12 09h; nenhuma linha está fora do prazo.
 
 - `IDADE_MAXIMA_PREVISAO_H = 24` no `config.py`: acima disso o `registrar_previsao.py` e a
   rotina param sem registrar, mesmo com `--forcar`.
@@ -985,7 +986,7 @@ versão reduzida do `app_logica.py`. Falta rodar o teste de fumaça completo e o
 | 7 | Coleta real (`ingest_previsao.py`) e conferência das colunas da API | Felipe | `wind_speed_10m` coletado em 14/12 (13a); **atualizar o ONS (`ingest.py`): estava 106h atrasado** |
 | 8 | `features.py` + `train.py` nos dados reais; comparar com os 3 critérios do Passo 4 | João | 6ª rodada feita (13a): produto mantido; dispersão desfavorável em 37,6% das horas |
 | 9 | App: conferir no navegador | Juliano | interface nova no ar (Passo 14); publicar a página do celular (`PWA.md`) e testar em Android e iPhone |
-| 10 | Auditoria prospectiva diária (`registrar_previsao.py` → `auditoria/previsoes.csv`) | Marina | usar `rotina_diaria.py` todo dia; conferir se há linhas "fora do prazo" (Passo 15) |
+| 10 | Auditoria prospectiva diária (`registrar_previsao.py` → `auditoria/previsoes.csv`) | Marina | usar `rotina_diaria.py` todo dia (Passo 15). Em 15/12: 4 registros, nenhum fora do prazo; os 2 conferidos são da mesma janela (11 a 13/12), sem alerta |
 | 11 | Confirmar a previsão do tempo com os mentores; slides | Thirza | levar o novo enquadramento: risco de concentração = despacho × dispersão |
 | — | Validação externa com o SO₂ das estações de Candiota (FEPAM; IBAMA se faltar) | Thirza / Marina | feita (15a e 15b): alto × baixo sólido, alto × moderado inconclusivo em 2025; revisar a orientação de horário com um profissional de saúde |
 | — | Decidir o enquadramento: "período crítico em curso ou começando em até 48h" | equipe | pendente |
