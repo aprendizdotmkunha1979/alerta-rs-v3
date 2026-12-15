@@ -944,9 +944,10 @@ de **{LIMIAR_AVISO:.0%}** (limiar escolhido por F1 só com o treino).
     st.subheader("Limitações")
     st.markdown(
         f"""
-- **Concentração não é medida:** o risco combina geração e uma regra de dispersão; não há
-  medição pública horária de poluentes em Candiota para validar a concentração. A página
-  mostra quanto a dispersão prevista concorda com o clima observado, não com a poluição.
+- **Concentração não é medida pelo sistema:** o risco combina geração e uma regra de
+  dispersão. Na comparação com o SO₂ medido em uma estação de Candiota (435 dias, 2024–2025),
+  os dias de risco alto tiveram SO₂ maior que os de risco baixo. O ganho da dispersão (alto
+  contra moderado) apareceu no conjunto, mas não ficou claro só em 2025.
 - **Dispersão é uma heurística:** vento fraco, amplitude térmica alta e noite indicam
   condições de inversão, mas não a comprovam (não há sondagem vertical da atmosfera).
 - **Atraso do ONS:** o modelo só vê a geração até {LAT}h antes da hora da previsão. Um
@@ -1026,15 +1027,14 @@ def pagina_auditoria() -> None:
         "não avisou": "❌ não avisou",
         "aguardando": "⏳ aguardando",
         "já crítico": "🔴 já crítico",
+        "fora do prazo": "⚪ fora do prazo",
     }
     niveis = {"critico": "Período crítico", "alerta": "Alerta", "normal": "Sem alerta"}
     risco = reg["exposicao"] if "exposicao" in reg else pd.Series("", index=reg.index)
     dispersao = reg["dispersao"] if "dispersao" in reg else pd.Series("", index=reg.index)
     tabela = pd.DataFrame(
         {
-            "Feita em": pd.to_datetime(reg["feita_em"], format="ISO8601").dt.strftime(
-                "%d/%m/%Y %H:%M"
-            ),
+            "Feita em": reg["feita_em"].dt.strftime("%d/%m/%Y %H:%M"),
             "Válida até": reg["valida_ate"].dt.strftime(FMT_DATA),
             "Risco de concentração": risco.fillna("").map(lambda v: ROTULO_EXPOSICAO.get(v, "—")),
             "Dispersão prevista": dispersao.fillna("").map(
@@ -1057,7 +1057,8 @@ def pagina_auditoria() -> None:
     st.caption(
         "Acerto = alertou e houve período crítico na janela, ou não alertou e não houve. "
         "O modelo de início só atua em horas calmas; com o estado já crítico, a previsão "
-        "não é contada. Retreinar muda o modelo (coluna Modelo). Risco e dispersão só existem "
+        "não é contada. Fora do prazo = registrada depois do fim da própria janela; também não "
+        "conta. Retreinar muda o modelo (coluna Modelo). Risco e dispersão só existem "
         "nas previsões registradas a partir de 14/12."
     )
 

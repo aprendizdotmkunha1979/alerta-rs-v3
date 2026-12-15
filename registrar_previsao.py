@@ -11,9 +11,10 @@ não precisa de app_data/. Este script só faz o que não deve depender de algu�
        inclui o risco de concentração de poluentes e a dispersão prevista;
     3. gera a página do celular das UBSs em site/ (gerar_pwa.py), com a mesma previsão.
 
-Rotina diária (depois da coleta):
-    uv run python features.py && uv run python train.py
-    uv run python registrar_previsao.py
+Se a hora mais recente tiver mais de IDADE_MAXIMA_PREVISAO_H, para sem registrar.
+
+Rotina diária (coleta, features, treino e este script, nessa ordem):
+    uv run python rotina_diaria.py
     git add auditoria/previsoes.csv site/
     git commit -m "auditoria: previsão de $(date +%d/%m)" && git push   # publica a página
 """
@@ -37,6 +38,7 @@ from app_logica import (
     montar_linha_do_tempo,
     registrar_previsao,
 )
+from config import IDADE_MAXIMA_PREVISAO_H
 
 
 def sha_modelo() -> str:
@@ -70,6 +72,14 @@ def executar(forcar: bool = False) -> None:
         return
     latencia = int(pacote["latencia_dados_ons_h"])
     t = ultima["din_instante"]
+    # Vale mesmo com --forcar: previsão de janela que já está passando não é prova de nada.
+    idade_h = (pd.Timestamp.now() - t).total_seconds() / 3600
+    if idade_h > IDADE_MAXIMA_PREVISAO_H:
+        msg = (
+            f"A hora mais recente ({t:%d/%m/%Y %Hh}) tem {idade_h:.0f}h, mais que o máximo de "
+            f"{IDADE_MAXIMA_PREVISAO_H}h: previsão NÃO registrada. Atualize a coleta."
+        )
+        raise SystemExit(msg)
     calma = ultima["estado_critico"] == 0
     registro = {
         "feita_em": datetime.now().isoformat(timespec="seconds"),

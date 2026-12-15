@@ -136,12 +136,15 @@ NIVEIS_EXPOSICAO = {
         "Risco alto de concentração de poluentes",
         "#B3261E",
         "As usinas de Candiota estão (ou devem entrar) em período crítico e a previsão do "
-        "tempo indica atmosfera que não dispersa: a poluição tende a ficar perto do solo.",
+        "tempo indica atmosfera que não dispersa. Em dias assim, o SO₂ medido em Candiota foi "
+        "maior do que nos dias de risco baixo.",
         (
             "Avisar a coordenação e a equipe dos próximos turnos.",
             "Conferir insumos para atendimento respiratório e escala.",
-            "Orientar pacientes com doenças respiratórias crônicas a evitar atividade ao ar "
-            "livre à noite e no início da manhã.",
+            # Horário medido na Estação Seival (Passo 15b): nos dias de risco alto, o SO2 sobe
+            # às 10h e cai depois das 17h; à noite fica baixo.
+            "Orientar pacientes com doenças respiratórias crônicas a evitar esforço ao ar livre "
+            "entre 10h e 17h, quando o SO₂ medido costuma ser maior.",
             "Acompanhar a procura por atendimentos respiratórios nos próximos 1 a 3 dias.",
         ),
     ),
@@ -465,8 +468,8 @@ def texto_dispersao(linha: pd.Series) -> str:
     )
     if linha["dispersao"] == DISP_DESFAVORAVEL:
         return (
-            f"Atmosfera prevista **desfavorável** à dispersão ({detalhe}). Vento fraco e noites "
-            "de céu limpo prendem a poluição perto do solo."
+            f"Atmosfera prevista **desfavorável** à dispersão ({detalhe}). Com vento fraco e "
+            "noites de céu limpo, o ar se mistura menos."
         )
     return f"Atmosfera prevista **favorável** à dispersão ({detalhe})."
 
@@ -476,8 +479,8 @@ def resumo_exposicao(linha: pd.Series) -> str:
     base = NIVEIS_EXPOSICAO[linha["exposicao"]].resumo
     if linha["exposicao"] == EXPOSICAO_BAIXA and linha["dispersao"] == DISP_DESFAVORAVEL:
         return (
-            "As usinas de Candiota seguem sem período crítico previsto, mas a atmosfera vai "
-            "dispersar pouco: a emissão normal pode ficar mais perto do solo."
+            "As usinas de Candiota seguem sem período crítico previsto. A atmosfera vai "
+            "dispersar pouco, mas em dias assim o SO₂ medido em Candiota não foi maior."
         )
     if linha["exposicao"] == EXPOSICAO_MODERADA and linha["dispersao"] == DISP_SEM_PREVISAO:
         return (
@@ -488,14 +491,8 @@ def resumo_exposicao(linha: pd.Series) -> str:
 
 
 def acoes_exposicao(linha: pd.Series) -> tuple[str, ...]:
-    """Ações sugeridas à UBS, ajustadas à dispersão prevista."""
-    acoes = NIVEIS_EXPOSICAO[linha["exposicao"]].acoes
-    if linha["exposicao"] == EXPOSICAO_BAIXA and linha["dispersao"] == DISP_DESFAVORAVEL:
-        return (
-            "Rotina normal.",
-            "Atenção a pacientes com doenças respiratórias crônicas nas noites com dispersão ruim.",
-        )
-    return acoes
+    """Ações sugeridas à UBS para o risco da hora."""
+    return NIVEIS_EXPOSICAO[linha["exposicao"]].acoes
 
 
 TITULO_RISCO = {
@@ -777,9 +774,10 @@ def auditar_previsoes(registro: pd.DataFrame, df: pd.DataFrame) -> pd.DataFrame:
         não avisou: sem alerta e houve
         aguardando: o ONS ainda não publicou toda a janela da previsão
         já crítico: o estado conhecido já era crítico (o modelo de início não se aplica)
+        fora do prazo: registrada depois do fim da própria janela (não conta como previsão)
     """
     reg = registro.copy()
-    for col in ("hora_dados", "valida_ate"):
+    for col in ("feita_em", "hora_dados", "valida_ate"):
         reg[col] = pd.to_datetime(reg[col], format="ISO8601")
     reg["alerta"] = reg["alerta"].astype(str).str.lower().isin({"true", "1"})
     reg["estado_conhecido"] = pd.to_numeric(reg["estado_conhecido"], errors="coerce")
@@ -790,7 +788,10 @@ def auditar_previsoes(registro: pd.DataFrame, df: pd.DataFrame) -> pd.DataFrame:
     resultados, houve_lista = [], []
     for _, p in reg.iterrows():
         houve = bool(((criticas > p["hora_dados"]) & (criticas <= p["valida_ate"])).any())
-        if p["estado_conhecido"] == 1:
+        if p["feita_em"] >= p["valida_ate"]:
+            resultado = "fora do prazo"
+            houve = None
+        elif p["estado_conhecido"] == 1:
             resultado = "já crítico"
         elif pd.isna(conhecido_ate) or p["valida_ate"] > conhecido_ate:
             resultado = "aguardando"

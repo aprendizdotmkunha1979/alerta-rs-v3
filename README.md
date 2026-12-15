@@ -147,6 +147,9 @@ Todos os parâmetros ficam no `config.py`. Não há variáveis de ambiente de ce
 | `calibracao.py` | `Calibrador` e faixas de confiança (usados pelo treino e pelo app) |
 | `app.py`, `app_logica.py` | Painel Streamlit: risco de concentração = despacho × dispersão (ver `APP.md`) |
 | `registrar_previsao.py` | Confere modelo × dados × metadados e grava a previsão atual na auditoria |
+| `rotina_diaria.py` | Coleta, features, treino e registro, em ordem; para se a previsão for velha demais |
+| `ingest_so2.py`, `preparar_so2.py` | SO₂ horário de Candiota (MonitorAr/MMA): coleta e preparo |
+| `validar_so2.py`, `conferir_so2.py` | Validação externa: risco previsto × SO₂ medido, e checagens do resultado |
 | `diagnostico_polos.py` | Usinas fósseis do RS e períodos críticos por polo (só imprime) |
 | `testes/teste_fumaca.py` | Pipeline completo em dados sintéticos (roda na CI) |
 | `dvc.yaml` | Coletar → features → treinar |
@@ -170,8 +173,10 @@ Todos os parâmetros ficam no `config.py`. Não há variáveis de ambiente de ce
 
 ## Limitações
 
-- **Concentração não é medida:** não há medição pública horária de poluentes em Candiota. O
-  risco combina geração e uma regra de dispersão. O CAMS (qualidade do ar do Open-Meteo) foi
+- **Concentração não é medida pelo sistema:** o risco combina geração e uma regra de
+  dispersão. Validação com o SO₂ da Estação Seival (MonitorAr, 435 dias): mediana do maior SO₂
+  em 48h de 11,7 µg/m³ no risco alto, 4,6 no moderado e 2,0 no baixo. Alto × baixo se mantém em
+  2025; alto × moderado não fica claro só em 2025 (Passos 15a e 15b). O CAMS (qualidade do ar do Open-Meteo) foi
   avaliado e não serve como alvo: tem ~45 km de resolução, usa um inventário de emissões com
   médias mensais (não responde ao despacho real) e não tem arquivo de previsões já emitidas
   (Passo 13).

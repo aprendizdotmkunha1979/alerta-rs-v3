@@ -109,6 +109,8 @@ GERACAO_DESLIGADA_MW = 1.0
 # até 09/12 23h (35h). Até 11/12 usávamos 48h (folga extra). Se o atraso real passar de
 # LATENCIA_H, a previsão atual do app para antes da hora atual (o features.py avisa).
 LATENCIA_H = 36
+# Previsão mais velha que isto não é registrada na auditoria (a janela já está passando).
+IDADE_MAXIMA_PREVISAO_H = 24
 
 # --- Atributos causais ------------------------------------------------------
 LAGS_H = (1, 3, 6, 24, 168)

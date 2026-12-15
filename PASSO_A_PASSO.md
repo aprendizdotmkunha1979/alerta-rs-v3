@@ -885,6 +885,99 @@ Brier de 0,199: quase empate na validação. Teste com 15 inícios reais.
 
 ---
 
+## Passo 15 — Rotina diária, auditoria no prazo e validação com SO₂ (15/12/2026)
+
+**Rotina diária (`rotina_diaria.py`):** roda coleta, `features.py`, `train.py` e
+`registrar_previsao.py` em ordem e para na primeira falha.
+
+**Auditoria no prazo:** com os dados do ONS parados, a hora mais recente para prever era 11/12
+10h, e a janela dela terminou em 13/12 10h. Uma previsão registrada em 14/12 com esses dados
+seria posterior à própria janela.
+
+- `IDADE_MAXIMA_PREVISAO_H = 24` no `config.py`: acima disso o `registrar_previsao.py` e a
+  rotina param sem registrar, mesmo com `--forcar`.
+- Linhas já registradas depois do fim da janela aparecem como "fora do prazo" na página
+  Auditoria e não contam. Nenhuma linha é apagada.
+
+**Validação com SO₂ (`validar_so2.py`):** protocolo fixado antes de ver qualquer dado de SO₂.
+Uma previsão por dia (00h) contra o maior SO₂ horário das estações nas 48h seguintes.
+
+- Critério 1: mediana no risco alto maior que no baixo, com o intervalo de 90% da diferença
+  acima de zero. Critério 2: o mesmo, alto contra moderado (a dispersão acrescenta algo?).
+- Se falhar, registrar assim mesmo, sem ajustar parâmetros.
+- **Fonte:** a FEPAM lista três estações da Âmbar em operação em Candiota (Aeroporto, Candiota
+  e Três Lagoas), todas com SO₂, e publica arquivos anuais com médias horárias por estação
+  (https://fepam.rs.gov.br/dados-do-monitoramento, 2002 a 2025). **Falta confirmar** se os
+  arquivos de 2024 e 2025 incluem Candiota: o relatório anual de 2024 só cobre outras sete
+  estações. Se não incluírem, pedir os dados à FEPAM, à Âmbar ou ao IBAMA.
+- **Fonte alternativa (15/12, sem acesso aos arquivos da FEPAM):** MonitorAr, do Ministério do
+  Meio Ambiente (https://dados.mma.gov.br/dataset/ar-puro-monitorar), um zip com CSV por ano.
+  `ingest_so2.py` baixa 2024 e 2025 e grava só Candiota em `data/externo/candiota_monitorar.csv`.
+  Um estudo de 2026 encontrou a estação Candiota/Aeroporto sem dados novos desde 03/02/2025.
+- **Coleta de 15/12 (`ingest_so2.py`):** a **Estação Seival** tem 10.690 horas de SO₂, de
+  22/09/2024 a 31/12/2025 (~96% do período). A Candiota/Aeroporto só tem 96 horas e fica fora.
+- **Regras de preparo (`preparar_so2.py`), fixadas antes de comparar SO₂ com o risco:** só
+  Seival; só medições com flag "V" (Válido); fuso decidido pelo ciclo diário do ozônio contra o
+  da temperatura, sem usar o SO₂; unidade assumida µg/m³ (não afeta os critérios).
+- **Limites:** uma estação só, então o vento pode levar a pluma para outro lado; o período cai
+  antes do teste do modelo de despacho, mas o SO₂ nunca foi usado no treino.
+- **Hipótese a vigiar:** com chaminé alta, a inversão noturna pode segurar a pluma acima do
+  solo, e o pico pode vir de manhã, quando ela se desfaz. A regra de dispersão pode falhar no
+  critério 2; o script mostra a hora do dia com mais SO₂.
+
+### 15a. Resultado da validação com SO₂ (15/12/2026): os dois critérios passaram
+
+Estação Seival, 10.552 horas válidas, 435 dias (25/09/2024 a 30/12/2025). Horas já locais
+(defasagem ozônio × temperatura de 0,0h). Maior SO₂ horário nas 48h seguintes, em µg/m³:
+
+| Risco previsto | Dias | Mediana | Percentil 90 | Máximo |
+|---|---|---|---|---|
+| alto | 130 | **11,7** | 47,7 | 110,0 |
+| moderado | 129 | 4,6 | 30,6 | 71,3 |
+| baixo | 176 | 2,0 | 13,2 | 110,0 |
+
+| Critério | Diferença das medianas | Intervalo de 90% | Resultado |
+|---|---|---|---|
+| 1. alto × baixo | +9,7 | 6,1 a 11,5 | passou |
+| 2. alto × moderado | +7,1 | 2,8 a 9,8 | passou |
+
+- **A dispersão só fez diferença com a usina gerando muito:** com despacho alto, 11,7 contra
+  4,6; com despacho normal, 1,9 contra 2,1. É o que se espera se a fonte for a usina.
+- **O SO₂ médio é maior às 12h, não à noite.** A regra noturna funciona como sinal do dia
+  seguinte, mas a explicação "a poluição fica presa perto do solo à noite" não foi confirmada.
+  Rever os textos e a orientação de evitar atividade "à noite e no início da manhã".
+- **Limites:** uma estação; unidade assumida; despacho avaliado dentro do período de treino; um
+  dia de risco baixo também chegou a 110. O resultado não prova efeito na saúde.
+- **A conferir:** a estação tem duas coordenadas no arquivo, a mais de 10 km uma da outra.
+  `conferir_so2.py` repete a análise por local e por mês e mostra o perfil horário. São
+  checagens feitas depois de ver o resultado; nenhum parâmetro muda.
+
+### 15b. Checagens do resultado (`conferir_so2.py`, 15/12/2026)
+
+**Por coordenada da estação.** A troca acontece exatamente em 01/01/2025, na virada de um
+arquivo anual para o outro. Isso sugere correção de cadastro, não mudança física (a confirmar).
+
+| Comparação | 2024 (96 dias) | 2025 (339 dias) | Dentro do mesmo mês |
+|---|---|---|---|
+| alto × baixo | sem dados (9 dias de risco baixo) | **+7,1** (2,2 a 11,6): passou | alto maior em 6 de 6 meses |
+| alto × moderado | +10,9 (2,0 a 15,3): passou | +3,3 (−1,6 a 8,5): **não passou** | alto maior em 7 de 9 meses |
+
+- **Alto × baixo é sólido.** O aviso separa dias com mais e com menos SO₂.
+- **Alto × moderado é uma indicação, não uma prova.** Passou no critério combinado (15a), mas
+  não se sustenta só com 2025. Não afirmar que a dispersão melhora o aviso.
+- **Horário:** nos dias de risco alto, o SO₂ médio é 1,3 a 1,5 µg/m³ de madrugada, sobe às 10h
+  (3,5), fica entre 4,4 e 5,1 das 11h às 16h e cai depois das 17h (3,4).
+
+**Textos corrigidos no `app_logica.py` (valem para o painel e a página do celular):** a
+orientação passou de "à noite e no início da manhã" para "entre 10h e 17h"; saiu o alerta para
+noites com dispersão ruim e risco baixo, porque nesses dias o SO₂ não foi maior. Nenhum
+parâmetro, limiar ou regra de risco mudou. Falta um profissional de saúde revisar a orientação.
+
+**Testes:** `validar_so2.py` e a conferência de idade passaram com dados inventados e uma
+versão reduzida do `app_logica.py`. Falta rodar o teste de fumaça completo e os dados reais.
+
+---
+
 ## Próximos passos
 
 | # | Tarefa | Responsável | Situação |
@@ -892,9 +985,9 @@ Brier de 0,199: quase empate na validação. Teste com 15 inícios reais.
 | 7 | Coleta real (`ingest_previsao.py`) e conferência das colunas da API | Felipe | `wind_speed_10m` coletado em 14/12 (13a); **atualizar o ONS (`ingest.py`): estava 106h atrasado** |
 | 8 | `features.py` + `train.py` nos dados reais; comparar com os 3 critérios do Passo 4 | João | 6ª rodada feita (13a): produto mantido; dispersão desfavorável em 37,6% das horas |
 | 9 | App: conferir no navegador | Juliano | interface nova no ar (Passo 14); publicar a página do celular (`PWA.md`) e testar em Android e iPhone |
-| 10 | Auditoria prospectiva diária (`registrar_previsao.py` → `auditoria/previsoes.csv`) | Marina | em andamento; desde 14/12 registra também risco e dispersão |
+| 10 | Auditoria prospectiva diária (`registrar_previsao.py` → `auditoria/previsoes.csv`) | Marina | usar `rotina_diaria.py` todo dia; conferir se há linhas "fora do prazo" (Passo 15) |
 | 11 | Confirmar a previsão do tempo com os mentores; slides | Thirza | levar o novo enquadramento: risco de concentração = despacho × dispersão |
-| — | Validação externa da camada de dispersão com os relatórios de SO₂ das estações de Candiota (IBAMA) | Thirza / Marina | pendente |
+| — | Validação externa com o SO₂ das estações de Candiota (FEPAM; IBAMA se faltar) | Thirza / Marina | feita (15a e 15b): alto × baixo sólido, alto × moderado inconclusivo em 2025; revisar a orientação de horário com um profissional de saúde |
 | — | Decidir o enquadramento: "período crítico em curso ou começando em até 48h" | equipe | pendente |
 | — | Investigar fonte quase em tempo real do ONS (geração por fonte no site) | Felipe | pendente |
 | — | Levantar municípios e UBSs da região de Candiota cobertos pelo alerta | Thirza | pendente |
