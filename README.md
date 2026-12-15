@@ -89,7 +89,8 @@ foi pior que as duas (Passo 11a).
 **Random Forest enxuto (15/12, Passo 16):** com 8 variáveis, teve Brier de 0,193 na validação
 contra 0,198 da proximidade, mas 2,4 avisos falsos por mês (avisando na faixa alta) contra 1,8.
 Não passou na regra fixada para adotá-lo; **a equipe o escolheu mesmo assim, pelo requisito de
-ML do desafio**. A proximidade continua como comparação.
+ML do desafio**. No teste, os dois empatam: 5 de 21 avisos confirmados contra 4 de 21. A
+proximidade continua como comparação.
 
 **Camada de dispersão (14/12, Passo 13):** testada só em dados sintéticos. Falta rodar nos
 dados reais e conferir a % de horas com dispersão desfavorável e a concordância entre o índice
@@ -181,8 +182,9 @@ Todos os parâmetros ficam no `config.py`. Não há variáveis de ambiente de ce
 
 - **Concentração não é medida pelo sistema:** o risco combina geração e uma regra de
   dispersão. Validação com o SO₂ da Estação Seival (MonitorAr, 435 dias): mediana do maior SO₂
-  em 48h de 11,7 µg/m³ no risco alto, 4,6 no moderado e 2,0 no baixo. Alto × baixo se mantém em
-  2025; alto × moderado não fica claro só em 2025 (Passos 15a e 15b). O CAMS (qualidade do ar do Open-Meteo) foi
+  em 48h de 12,1 µg/m³ no risco alto, 4,6 no moderado e 2,1 no baixo, com o Random Forest enxuto
+  (Passo 16b). Separando por ano, alto × baixo passa em 2025, mas não em 2024 (96 dias); alto ×
+  moderado passa em 2024, mas não em 2025. O CAMS (qualidade do ar do Open-Meteo) foi
   avaliado e não serve como alvo: tem ~45 km de resolução, usa um inventário de emissões com
   médias mensais (não responde ao despacho real) e não tem arquivo de previsões já emitidas
   (Passo 13).

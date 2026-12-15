@@ -330,14 +330,16 @@ def main() -> None:
     train.executar()
 
     metadados = json.loads(Path("models/alerta_metadata.json").read_text(encoding="utf-8"))
-    from config import ATRIBUTOS_ENXUTOS
+    from config import ATRIBUTOS_ENXUTOS, PRODUTO_FIXO
 
     # O pipeline encontra o sinal sintético (vento previsto) no Random Forest com todos os
-    # atributos. O produto é o candidato de menor Brier na validação, entre todos.
+    # atributos. O produto é o PRODUTO_FIXO ou, sem ele, o de menor Brier na validação.
     comparativo = pd.read_csv("artifacts/comparativo.csv").set_index("combinacao")
     skill = comparativo.loc["random_forest__completo", "teste_brier_skill"]
     assert skill > 0.3, f"Random Forest não encontrou o sinal sintético (skill {skill:.2f})"
-    esperado = comparativo["cv_brier"].idxmin()
+    menor_brier = comparativo["cv_brier"].idxmin()
+    assert metadados["menor_cv_brier_nome"] == menor_brier
+    esperado = PRODUTO_FIXO or menor_brier
     assert metadados["selecionado"] == esperado, (metadados["selecionado"], esperado)
     enxuta = pd.read_csv("artifacts/coeficientes_logistica_enxuta__completo.csv")["atributo"]
     assert len(enxuta) <= len(ATRIBUTOS_ENXUTOS) + 1, list(enxuta)
@@ -372,7 +374,7 @@ def main() -> None:
     conferir_pagina_celular(linha)
     print(
         f"\nTESTE DE FUMAÇA OK — RF skill {skill:.2f}; vento no top 10; produto "
-        f"{metadados['selecionado']} (menor Brier na validação); regra como produto ok; "
+        f"{metadados['selecionado']}, menor Brier {menor_brier}; regra como produto ok; "
         "dispersão prevista fora do modelo e sem vazamento; risco de concentração ok; app ok; "
         "página do celular ok."
     )

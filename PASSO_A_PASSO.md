@@ -975,7 +975,8 @@ noites com dispersão ruim e risco baixo, porque nesses dias o SO₂ não foi ma
 parâmetro, limiar ou regra de risco mudou. Falta um profissional de saúde revisar a orientação.
 
 **Testes:** `validar_so2.py` e a conferência de idade passaram com dados inventados e uma
-versão reduzida do `app_logica.py`. Falta rodar o teste de fumaça completo e os dados reais.
+versão reduzida do `app_logica.py`. Depois, o teste de fumaça completo passou (15/12, também com
+o Random Forest enxuto como produto) e os scripts rodaram nos dados reais.
 
 ---
 
@@ -1046,7 +1047,52 @@ não porque ele passou na regra. Isso deve ser dito na apresentação.
   do risco, então é preciso rodar `validar_so2.py` de novo, com o mesmo protocolo, e registrar o
   resultado novo. O modelo terá sido treinado com esse período.
 
-**Resultado do `diagnostico_carvao.py`:** a preencher.
+### 16b. Resultados com o Random Forest enxuto como produto (15/12/2026)
+
+**Teste (14 inícios), avisando na faixa alta:**
+
+| | Random Forest enxuto | Proximidade |
+|---|---|---|
+| Brier | 0,11 | 0,10 (RF melhor em 39% dos sorteios) |
+| Avisos confirmados | 5/21 (12–41%) | 4/21 (9–36%) |
+| Avisos falsos (total) | 16 | 17 |
+| Antecedência mediana | 40h | 40h |
+
+Na prática, empate. O corte de 60% foi mantido pela validação (16a), mas a ideia surgiu depois de
+ver o teste; este resultado vale como descrição, não como prova.
+
+**SO₂, mesmo protocolo do Passo 15 (435 dias):**
+
+| Risco previsto | Dias | Mediana | Percentil 90 | Máximo |
+|---|---|---|---|---|
+| alto | 115 | **12,1** | 50,1 | 110,0 |
+| moderado | 119 | 4,6 | 30,6 | 71,3 |
+| baixo | 201 | 2,1 | 14,8 | 110,0 |
+
+- Alto × baixo: +10,0 (5,8 a 12,1), passou. Alto × moderado: +7,6 (2,6 a 10,8), passou.
+- O modelo foi treinado com esse período, o que pode favorecer o alerta. O SO₂ não entrou no
+  treino.
+
+**Por período (`conferir_so2.py`, repetido com o Random Forest):**
+
+| Comparação | 2024 (96 dias) | 2025 (339 dias) | Dentro do mesmo mês |
+|---|---|---|---|
+| alto × baixo | +3,0 (−2,8 a 7,2): **não passou** | **+7,8** (2,9 a 12,2): passou | 6 de 7 meses |
+| alto × moderado | +11,1 (1,5 a 15,4): passou | +4,0 (−1,2 a 9,8): **não passou** | 7 de 9 meses |
+
+- Em 2024, o Random Forest classificou 23 dias como risco baixo, com mediana de 10,5 µg/m³. Com a
+  proximidade eram 9 dias, com mediana de 2,1. Ou seja, ele deixou de avisar em dias com SO₂ mais
+  alto. É um custo do modelo e do corte de 60%; nenhum dos dois foi mudado por causa disso.
+- Horário: nos dias de risco alto, o SO₂ médio fica entre 3,6 e 5,4 das 10h às 17h e perto de 1,5
+  de madrugada. A orientação à UBS não muda.
+
+**Resultado do `diagnostico_carvao.py`:** 93 inícios novos (mínimo combinado: 30): **vale testar**.
+
+- Candiota (soma): 66 inícios no treino. Sozinhas, Candiota III tem 66 e Pampa Sul, 105.
+- Jorge Lacerda aparece com dois conjuntos de nomes (A, B, C e I e II, III, IV) e limiares quase
+  iguais. Parecem as mesmas unidades renomeadas: juntar os nomes antes de treinar.
+- O teste fica como próximo passo, em script separado e sem trocar o produto, para não misturar
+  modelos na auditoria.
 
 ---
 
@@ -1060,6 +1106,7 @@ não porque ele passou na regra. Isso deve ser dito na apresentação.
 | 10 | Auditoria prospectiva diária (`registrar_previsao.py` → `auditoria/previsoes.csv`) | Marina | usar `rotina_diaria.py` todo dia (Passo 15). Em 15/12: 4 registros, nenhum fora do prazo; os 2 conferidos são da mesma janela (11 a 13/12), sem alerta |
 | 11 | Confirmar a previsão do tempo com os mentores; slides | Thirza | levar o novo enquadramento: risco de concentração = despacho × dispersão |
 | — | Validação externa com o SO₂ das estações de Candiota (FEPAM; IBAMA se faltar) | Thirza / Marina | feita (15a e 15b): alto × baixo sólido, alto × moderado inconclusivo em 2025; revisar a orientação de horário com um profissional de saúde |
+| — | Testar o treino com cada usina a carvão do Sul em separado (Passo 16b), sem trocar o produto | João | depois da apresentação |
 | — | Decidir o enquadramento: "período crítico em curso ou começando em até 48h" | equipe | pendente |
 | — | Investigar fonte quase em tempo real do ONS (geração por fonte no site) | Felipe | pendente |
 | — | Levantar municípios e UBSs da região de Candiota cobertos pelo alerta | Thirza | pendente |
