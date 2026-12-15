@@ -27,4 +27,5 @@ repos:
       - id: check-merge-conflict
       - id: check-added-large-files # barra arquivos > 500 KB (dados e modelos não vão para o Git)
         args: [--maxkb=500]
+        exclude: ^uv\.lock$ # o lock é texto gerado pelo uv, não é dado
       - id: detect-private-key

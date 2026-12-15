@@ -302,6 +302,26 @@ primeira execução no GitHub confirma.
 
 ---
 
+## Ajuste — `uv.lock` e DVC nas dependências (15/12/2026)
+
+**Responsável:** Marina (qualidade).
+
+**Problema:** o `uv.lock` não estava no repositório, e o DVC (usado no `dvc.yaml`) não estava
+no `pyproject.toml`. Assim, cada pessoa podia instalar versões diferentes dos pacotes, e quem
+fosse rodar `dvc repro` precisava instalar o DVC por fora.
+
+**O que foi feito:**
+
+- `uv add --dev dvc`: o DVC entrou no grupo `dev` do `pyproject.toml`;
+- o `uv.lock` passou a ser versionado. Com ele, o `uv sync` instala as mesmas versões para
+  todos, na CI também.
+- `.pre-commit-config.yaml`: o `uv.lock` (cerca de 1 MB) foi liberado da checagem de arquivos
+  acima de 500 KB, que bloqueava o commit dele; dados e modelos continuam barrados.
+
+**Conferência:** teste de fumaça OK (Brier skill 0,83).
+
+---
+
 ## Próximos passos
 
 | # | Tarefa | Responsável | Situação |
