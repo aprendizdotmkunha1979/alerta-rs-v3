@@ -187,7 +187,16 @@ COLUNAS_FORA_DO_MODELO = {
 # --- Treino -----------------------------------------------------------------
 SEMENTE = 42
 EXPERIMENTO_MLFLOW = "rs-alerta-inicio-48h"
-# Produto (desde 11/12, Passo 12): o candidato de MENOR Brier na validação walk-forward,
+# Produto FIXO desde 15/12 (Passo 16). Todos os candidatos continuam sendo treinados e
+# comparados, mas o produto não troca sozinho a cada rodada: isso misturaria modelos na
+# auditoria. None = volta a valer o menor Brier na validação.
+# Random Forest enxuto por decisão da equipe, pelo requisito de ML do desafio: ele teve o menor
+# Brier na validação, mas mais avisos falsos que a proximidade (Passo 16a).
+PRODUTO_FIXO = "random_forest_enxuto__completo"
+# Limiar de aviso do produto: o corte da faixa alta. Na validação, deu 2,4 avisos falsos por mês
+# contra 3,2 do limiar por F1. None = F1 nas previsões fora da amostra, como nos outros.
+LIMIAR_AVISO_PRODUTO = 0.60
+# Critério de 11/12 a 14/12 (Passo 12): o candidato de MENOR Brier na validação walk-forward,
 # entre todos (regra de uma variável, logística enxuta, Random Forest, logística completa).
 # Nos dados reais de 11/12, foi a regra (média de 24h calibrada).
 # Candidato "logistica_enxuta": poucas variáveis fixadas aqui ANTES de rodar, pelo
@@ -201,6 +210,18 @@ ATRIBUTOS_ENXUTOS = (
 # ENA (chuva nos rios do Sul): o nome da coluna depende do arquivo do ONS; usa a primeira
 # coluna que começa com este prefixo e contém "bruta" (ou, se não houver, a primeira do prefixo)
 PREFIXO_ENA_ENXUTO = "sul_ena_"
+# Candidato "random_forest_enxuto" (15/12, Passo 16): 7 variáveis + a ENA acima, fixadas
+# ANTES de rodar. O Random Forest completo usa 76 e folhas de 5 horas, menos que um episódio.
+ATRIBUTOS_RF_ENXUTO = (
+    "candiota_termica_mw_media_24h",  # quão perto do limiar está a geração recente
+    "candiota_termica_mw_media_6h",  # para onde a média de 24h está indo
+    "candiota_termica_mw_media_24h_delta_24h",  # tendência do último dia
+    "sul_cmo_r_mwh",  # preço da energia no Sul
+    "prev_vento100_eolico_kmh_0a24h",  # vento previsto nos parques eólicos
+    "prev_temp_termico_c_0a24h",  # temperatura prevista (demanda)
+    "dias_uteis_proximos_2d",  # demanda de fim de semana e feriado
+)
+RF_ENXUTO_PARAMETROS = {"n_estimators": 500, "max_depth": 4, "min_samples_leaf": 100}
 MEIA_VIDA_PESO_DIAS = 365  # janela "ponderada": peso cai à metade a cada ano
 N_DOBRAS_VALIDACAO = 6  # validação walk-forward (blocos de ~3 meses)
 FRACAO_INICIAL_CV = 0.5  # as dobras cobrem só a metade final do treino

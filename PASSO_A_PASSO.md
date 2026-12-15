@@ -979,6 +979,77 @@ versão reduzida do `app_logica.py`. Falta rodar o teste de fumaça completo e o
 
 ---
 
+## Passo 16 — Random Forest enxuto e diagnóstico das usinas a carvão (15/12/2026)
+
+**Por quê:** o Random Forest completo usa 76 variáveis e folhas de 5 horas. Horas vizinhas são
+quase iguais, então uma folha dessas pode representar um episódio só.
+
+**Candidato novo, `random_forest_enxuto`** (configuração fixada antes de rodar, no `config.py`):
+
+- 8 variáveis: média de 24h, média de 6h e tendência da geração, CMO, ENA, vento e temperatura
+  previstos para 24h e dias úteis à frente;
+- 500 árvores com profundidade 4 e folhas de pelo menos 100 horas;
+- mesma validação, calibração e seleção dos outros. Vira o produto só se tiver o menor Brier na
+  validação. Nenhum candidato saiu. O teste não decide nada.
+
+**`diagnostico_carvao.py`:** conta, só no período de treino, quantos inícios das outras usinas a
+carvão do Sul acontecem a mais de 48h dos de Candiota. Critério fixado antes: com pelo menos 30
+inícios novos vale testar o treino com várias usinas; com menos, não.
+
+**Resultado do `train.py` (15/12):** selecionado `random_forest_enxuto__completo`, calibração
+sigmoide, CV Brier **0,193** (proximidade em 14/12: 0,198). Teste com 14 inícios:
+
+| | Random Forest enxuto | Proximidade |
+|---|---|---|
+| Brier | 0,11 (skill +0,32) | 0,10 (skill +0,33) |
+| RF melhor nos sorteios | 39% (diferença −0,011 a +0,014) | |
+| Avisos confirmados | 10/57 (18%) | 4/21 (19%) |
+| Avisos falsos/mês | 5,19 | **1,88** |
+| Faixas baixa / média / alta do RF | 10% / 17% / 93% | |
+
+- O Random Forest ganhou na validação e empatou no teste. Não passa nos critérios 1 e 3 do
+  Passo 4: com o limiar por F1, dá quase 3 vezes mais avisos falsos.
+- **Regra para decidir, só com a validação (`comparar_avisos.py`):** usar o Random Forest avisando
+  a partir da faixa alta (60%, corte de 03/12) se os avisos falsos forem no máximo iguais aos da
+  proximidade e ele avisar pelo menos tantos inícios. A ideia surgiu depois de ver o teste, e
+  isso deve ser dito.
+
+**Resultado do `comparar_avisos.py` (só validação, 34 inícios): NÃO PASSOU.**
+
+| Opção | Avisos | Confirmados | Falsos/mês | Inícios avisados |
+|---|---|---|---|---|
+| **Proximidade, limiar F1** | 44 | 16 | **1,80** | 17 |
+| Random Forest, limiar F1 | 68 | 19 | 3,15 | 19 |
+| Random Forest, faixa alta | 52 | 15 | 2,38 | 15 |
+
+| Brier por dobra | 2 | 3 | 4 | 5 | 6 | Média |
+|---|---|---|---|---|---|---|
+| Proximidade | 0,184 | 0,073 | 0,314 | 0,219 | 0,198 | 0,198 |
+| Random Forest enxuto | 0,257 | 0,070 | 0,249 | 0,219 | 0,170 | 0,193 |
+
+Pela regra, a proximidade ficaria como produto: a vantagem do Random Forest no Brier é pequena
+e instável (pior na dobra 2, melhor na 4), e ele falha no critério 3 do Passo 4 (avisos falsos).
+
+### 16a. Decisão da equipe: Random Forest enxuto como produto
+
+A equipe decidiu usar o Random Forest enxuto **pelo requisito "ML at the core" do desafio**, e
+não porque ele passou na regra. Isso deve ser dito na apresentação.
+
+- `PRODUTO_FIXO = "random_forest_enxuto__completo"`: o produto não troca sozinho entre rodadas.
+- `LIMIAR_AVISO_PRODUTO = 0.60`: avisa só na faixa alta. Na validação, 2,4 avisos falsos por mês
+  contra 3,2 com o limiar por F1; em troca, avisa 15 dos 34 inícios, e não 19.
+- **Custo conhecido:** na validação, 0,6 aviso falso a mais por mês que a proximidade e 2
+  inícios avisados a menos.
+- **Auditoria:** até 15/12 as previsões são da proximidade (e uma do Random Forest antigo); a
+  partir de 16/12, do Random Forest enxuto. Não somar os acertos dos dois.
+- **SO₂ (Passo 15):** os resultados foram obtidos com a proximidade. O alerta entra no cálculo
+  do risco, então é preciso rodar `validar_so2.py` de novo, com o mesmo protocolo, e registrar o
+  resultado novo. O modelo terá sido treinado com esse período.
+
+**Resultado do `diagnostico_carvao.py`:** a preencher.
+
+---
+
 ## Próximos passos
 
 | # | Tarefa | Responsável | Situação |

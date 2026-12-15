@@ -683,6 +683,7 @@ def nome_modelo(nome: str) -> str:
     rotulos = {
         "logistica_enxuta": "Regressão logística enxuta (5 variáveis)",
         "random_forest": "Random Forest",
+        "random_forest_enxuto": "Random Forest enxuto (8 variáveis)",
         "regressao_logistica": "Regressão logística",
         "proximidade": "Modelo de uma variável (média de 24h calibrada)",
     }
@@ -785,7 +786,7 @@ do tempo e calendário não atrasam.
 **Modelo:** {nome_modelo(PACOTE["nome"])} com calibração {calibracao} (escolhida pela
 validação), treinado com dados até
 {pd.Timestamp(PACOTE["treinado_ate"]):%d/%m/%Y}. Aviso quando a probabilidade calibrada passa
-de **{LIMIAR_AVISO:.0%}** (limiar escolhido por F1 só com o treino).
+de **{LIMIAR_AVISO:.0%}** (limiar fixado no config.py ou escolhido por F1 só com o treino).
 """
     )
 
@@ -821,11 +822,19 @@ de **{LIMIAR_AVISO:.0%}** (limiar escolhido por F1 só com o treino).
     m = META["teste"]
     r = META.get("comparacao_teste", META.get("proximidade_teste"))
     comp = nome_modelo(META.get("comparacao_nome", "proximidade"))
+    if PACOTE["nome"].startswith("random_forest_enxuto"):
+        st.info(
+            "O produto é um Random Forest com 8 variáveis. Ele teve o menor erro (Brier) na "
+            "validação, mas mais avisos falsos que o modelo de uma variável (2,4 contra 1,8 por "
+            "mês). A equipe o escolheu pelo requisito de aprendizado de máquina do desafio. A "
+            f"comparação abaixo é com: {comp}."
+        )
     if PACOTE["nome"] == "proximidade":
         st.info(
-            "O produto é o modelo de uma variável (média de 24h calibrada): entre todos os "
-            "candidatos, foi o de menor Brier na validação, sem olhar o teste. A comparação "
-            f"abaixo é com o melhor modelo mais complexo: {comp}."
+            "O produto é o modelo de uma variável (média de 24h calibrada). Um Random Forest "
+            "enxuto teve erro um pouco menor na validação, mas deu mais avisos falsos, e por "
+            "isso não foi adotado. A comparação abaixo é com o melhor dos outros modelos na "
+            f"validação: {comp}."
         )
     linhas = [
         ("Brier (menor = melhor)", "brier", "{:.3f}"),
@@ -850,8 +859,9 @@ de **{LIMIAR_AVISO:.0%}** (limiar escolhido por F1 só com o treino).
     st.dataframe(tabela, hide_index=True, width="stretch")
     st.caption(
         f"{m.get('eventos', '?')} inícios de período crítico no teste: trate as porcentagens como "
-        "aproximadas. Modelo, janela de treino, calibração e limiar foram escolhidos só com "
-        "dados de treino."
+        "aproximadas. A calibração é escolhida só com dados de treino. O modelo e o limiar de "
+        "aviso foram fixados em 15/12, depois de o teste já ter sido visto: a avaliação limpa é "
+        "a auditoria diária."
     )
     ic = META.get("intervalos_teste")
     if ic:

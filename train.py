@@ -5,9 +5,10 @@ Resposta: probabilidade CALIBRADA + faixa (baixa / média / alta) + taxa de acer
 histórica da faixa.
 
 Modelos:
-    logistica_enxuta (produto) -> 5 variáveis fixadas no config.py; janela "completo" ou
-                                  "ponderado" escolhida pela validação;
+    logistica_enxuta          -> comparação (5 variáveis fixadas no config.py);
     random_forest             -> comparação (todos os atributos);
+    random_forest_enxuto      -> PRODUTO desde 15/12 (Passo 16a): 8 variáveis fixadas no
+                                 config.py, árvores rasas e folhas de pelo menos 100 horas;
     regressao_logistica       -> comparação (todos os atributos);
     proximidade               -> regra sem ML: quanto mais perto do limiar está a média
                                  de 24h, maior o risco. Também é calibrada, para a
@@ -18,8 +19,8 @@ Protocolo (nenhuma escolha olha o teste):
        prevê o bloco seguinte -> previsões "fora da amostra" (OOF), como em produção.
     2. Calibração transferida: na dobra k, o calibrador é ajustado nas dobras 1..k-1 e
        aplicado na k. A seleção da janela usa o Brier médio dessas dobras.
-    3. Produto final: logística enxuta treinada em todo o treino + calibrador ajustado em
-       todas as previsões OOF + limiar de aviso (F1 nas OOF calibradas).
+    3. Produto final (PRODUTO_FIXO): treinado em todo o treino + calibrador ajustado em
+       todas as previsões OOF + limiar de aviso (LIMIAR_AVISO_PRODUTO).
     4. Teste: Brier, curva de confiabilidade, taxa de acerto por faixa, avisos/mês.
 
     uv run python train.py
@@ -55,6 +56,7 @@ from config import (
     AGRUPAR_AVISOS_H,
     ARTIFACTS_DIR,
     ATRIBUTOS_ENXUTOS,
+    ATRIBUTOS_RF_ENXUTO,
     BOOTSTRAP_BLOCO_DIAS,
     BOOTSTRAP_NIVEL,
     BOOTSTRAP_SORTEIOS,
@@ -71,6 +73,7 @@ from config import (
     HORIZONTE_H,
     JANELA_ESTADO_H,
     LATENCIA_H,
+    LIMIAR_AVISO_PRODUTO,
     MEIA_VIDA_PESO_DIAS,
     METADADOS_PATH,
     METODOS_CALIBRACAO,
@@ -78,7 +81,9 @@ from config import (
     MODELS_DIR,
     N_DOBRAS_VALIDACAO,
     PREFIXO_ENA_ENXUTO,
+    PRODUTO_FIXO,
     PURGA_H,
+    RF_ENXUTO_PARAMETROS,
     SEMENTE,
 )
 
@@ -104,7 +109,11 @@ def criar_modelos() -> dict:
             random_state=SEMENTE,
             n_jobs=-1,
         ),
-        # Produto: poucas variáveis fixadas no config.py; sem class_weight (a calibração
+        # Sem class_weight: a calibração cuida da probabilidade
+        "random_forest_enxuto": RandomForestClassifier(
+            **RF_ENXUTO_PARAMETROS, random_state=SEMENTE, n_jobs=-1
+        ),
+        # Comparação: poucas variáveis fixadas no config.py; sem class_weight (a calibração
         # transforma o escore em probabilidade depois)
         "logistica_enxuta": Pipeline(
             [
@@ -151,12 +160,12 @@ def ajustar(modelo_base, df: pd.DataFrame, features: list[str], janela: str):
     return modelo
 
 
-def atributos_enxutos(features: list[str]) -> list[str]:
-    """Variáveis do produto (config.py) + uma coluna de ENA, só entre as disponíveis."""
-    escolhidos = [c for c in ATRIBUTOS_ENXUTOS if c in features]
-    faltando = sorted(set(ATRIBUTOS_ENXUTOS) - set(escolhidos))
+def atributos_enxutos(features: list[str], lista: tuple[str, ...] = ATRIBUTOS_ENXUTOS) -> list[str]:
+    """Variáveis da lista (config.py) + uma coluna de ENA, só entre as disponíveis."""
+    escolhidos = [c for c in lista if c in features]
+    faltando = sorted(set(lista) - set(escolhidos))
     if faltando:
-        print(f"  [Aviso] atributos do produto ausentes no dataset: {faltando}")
+        print(f"  [Aviso] atributos enxutos ausentes no dataset: {faltando}")
     ena = [c for c in features if c.startswith(PREFIXO_ENA_ENXUTO)]
     ena_bruta = [c for c in ena if "bruta" in c]
     if ena_bruta or ena:
@@ -505,10 +514,14 @@ def executar() -> None:
 
     mlflow.set_experiment(EXPERIMENTO_MLFLOW)
     modelos = criar_modelos()
-    enxutos = atributos_enxutos(features)
-    print(f"Logística enxuta: {', '.join(enxutos)}")
+    enxutos = {
+        "logistica_enxuta": atributos_enxutos(features),
+        "random_forest_enxuto": atributos_enxutos(features, ATRIBUTOS_RF_ENXUTO),
+    }
+    for nome, atributos in enxutos.items():
+        print(f"{nome}: {', '.join(atributos)}")
     candidatos = [("proximidade", None, None, [COL_MEDIA_ESTADO])] + [
-        (f"{nome}__{janela}", modelo, janela, enxutos if nome == "logistica_enxuta" else features)
+        (f"{nome}__{janela}", modelo, janela, enxutos.get(nome, features))
         for nome, modelo in modelos.items()
         for janela in JANELAS_TREINO
     ]
@@ -519,6 +532,8 @@ def executar() -> None:
         metodo, cv, cv_por_metodo = escolher_calibracao(oof)
         calibrador = Calibrador(metodo).fit(oof["escore"], oof["y"])
         limiar = escolher_limiar_aviso(oof["y"], calibrador.predict(oof["escore"]))
+        if nome == PRODUTO_FIXO and LIMIAR_AVISO_PRODUTO is not None:
+            limiar = LIMIAR_AVISO_PRODUTO
 
         if modelo_base is None:
             modelo = RegraProximidade(COL_MEDIA_ESTADO)
@@ -592,21 +607,25 @@ def executar() -> None:
             f"{m['avisos_emitidos']}, {m['avisos_falsos_por_mes']:.1f} falsos/mês"
         )
 
-    # Seleção só com o treino: o produto é o candidato de menor Brier na validação, entre
-    # TODOS (regra incluída). A comparação mostrada é a regra; se o produto for a própria
-    # regra, a comparação é o melhor dos outros candidatos na validação.
+    # Produto: o PRODUTO_FIXO do config.py ou, se for None, o candidato de menor Brier na
+    # validação, entre TODOS (regra incluída). A comparação mostrada é a regra; se o produto
+    # for a própria regra, a comparação é o melhor dos outros candidatos na validação.
     def criterio(r):
         return (r["cv"]["brier"], -r["cv"]["pr_auc"])
 
-    melhor = min(resultados, key=criterio)
+    menor_brier = min(resultados, key=criterio)
+    por_nome = {r["nome"]: r for r in resultados}
+    melhor = por_nome[PRODUTO_FIXO] if PRODUTO_FIXO else menor_brier
     regra = resultados[0]
     comparacao = (
         regra
         if melhor is not regra
         else min([r for r in resultados if r is not regra], key=criterio)
     )
+    origem = "fixo no config.py" if PRODUTO_FIXO else "menor Brier na validação"
     print(
-        f"\n-> Selecionado (sem olhar o teste): {melhor['nome']}, calibração "
+        f"\n-> Menor Brier na validação: {menor_brier['nome']} ({menor_brier['cv']['brier']:.3f})"
+        f"\n-> Produto ({origem}): {melhor['nome']}, calibração "
         f"{melhor['calibracao']} (CV Brier: "
         + ", ".join(f"{k} {v:.3f}" for k, v in melhor["cv_brier_por_metodo"].items())
         + ")"
@@ -670,7 +689,9 @@ def executar() -> None:
     )
     metadados = {
         "selecionado": melhor["nome"],
-        "criterio_selecao": "menor Brier médio na validação walk-forward (calibração transferida)",
+        "criterio_selecao": f"produto: {origem}",
+        "menor_cv_brier_nome": menor_brier["nome"],
+        "menor_cv_brier": menor_brier["cv"]["brier"],
         "calibracao": melhor["calibracao"],
         "cv_brier_por_calibracao": melhor["cv_brier_por_metodo"],
         "limiar_aviso": melhor["limiar"],

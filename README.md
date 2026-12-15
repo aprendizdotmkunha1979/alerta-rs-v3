@@ -32,10 +32,10 @@ do solo?"
 |---|---|
 | **Risco de concentração** | **alto** = período crítico ou alerta de início + dispersão desfavorável; **moderado** = período crítico ou alerta, com dispersão favorável ou sem previsão; **baixo** = sem período crítico nem alerta |
 | Dispersão prevista | horas previstas com vento a 10 m < 9 km/h + amplitude térmica de 24h > 10 °C + noite, em Candiota; desfavorável com ≥ 6 horas numa das janelas (0–24h, 24–48h) |
-| Probabilidade de início em até 48h | O candidato de menor Brier na validação: hoje, a média de 24h calibrada (modelo de uma variável) |
+| Probabilidade de início em até 48h | Random Forest enxuto (8 variáveis) calibrado, fixado como produto em 15/12 (Passo 16a) |
 | Faixa de confiança | baixa (< 30%), média (30–60%) ou alta (≥ 60%), cortes fixados antes do teste |
 | Acerto histórico da faixa | % das horas do teste com aquela faixa em que o período crítico começou de fato |
-| Alerta de início | probabilidade acima do limiar de aviso, escolhido por F1 só com o treino |
+| Alerta de início | probabilidade na faixa alta (≥ 60%) |
 
 Exemplo de frase para a UBS: "Nos testes, quando o índice foi ALTA, o período crítico
 começou em até 48h em X% das vezes."
@@ -85,6 +85,11 @@ validação foi a média de 24h calibrada (0,200, a única abaixo da referência
 teste: Brier 0,11 (skill +0,35) contra 0,11 (+0,33) do Random Forest; 1,8 aviso falso por mês
 contra 3,2; faixa baixa 10%, média 59%, alta 90% (80–96%). A logística enxuta com 5 variáveis
 foi pior que as duas (Passo 11a).
+
+**Random Forest enxuto (15/12, Passo 16):** com 8 variáveis, teve Brier de 0,193 na validação
+contra 0,198 da proximidade, mas 2,4 avisos falsos por mês (avisando na faixa alta) contra 1,8.
+Não passou na regra fixada para adotá-lo; **a equipe o escolheu mesmo assim, pelo requisito de
+ML do desafio**. A proximidade continua como comparação.
 
 **Camada de dispersão (14/12, Passo 13):** testada só em dados sintéticos. Falta rodar nos
 dados reais e conferir a % de horas com dispersão desfavorável e a concordância entre o índice
@@ -143,7 +148,8 @@ Todos os parâmetros ficam no `config.py`. Não há variáveis de ambiente de ce
 | `ingest_previsao.py` | Previsões já emitidas (Open-Meteo Previous Runs), 3 polos; baixa de novo os meses sem alguma variável pedida |
 | `features.py` | Limpeza, junção, atraso de 36h do ONS, atributos, dispersão prevista, estado, alvo, divisão treino/purga/teste |
 | `teste_vazamento_previsao.py` | Confere que previsões ainda não publicadas não mudam os atributos nem a dispersão prevista |
-| `train.py` | Random Forest, regressão logística e regra de proximidade, todos calibrados; seleção por Brier na validação |
+| `train.py` | Random Forest, regressão logística e proximidade, todos calibrados e comparados por Brier na validação; produto fixo no `config.py` |
+| `comparar_avisos.py`, `diagnostico_carvao.py` | Random Forest × proximidade na validação; exemplos novos de outras usinas a carvão |
 | `calibracao.py` | `Calibrador` e faixas de confiança (usados pelo treino e pelo app) |
 | `app.py`, `app_logica.py` | Painel Streamlit: risco de concentração = despacho × dispersão (ver `APP.md`) |
 | `registrar_previsao.py` | Confere modelo × dados × metadados e grava a previsão atual na auditoria |

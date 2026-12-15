@@ -1,56 +1,131 @@
 {
-  "selecionado": "proximidade",
-  "criterio_selecao": "menor Brier médio na validação walk-forward (calibração transferida)",
+  "selecionado": "random_forest_enxuto__completo",
+  "criterio_selecao": "produto: fixo no config.py",
+  "menor_cv_brier_nome": "random_forest_enxuto__completo",
+  "menor_cv_brier": 0.19302641937661838,
   "calibracao": "sigmoide",
   "cv_brier_por_calibracao": {
-    "isotonica": 0.20042916308090883,
-    "sigmoide": 0.19746072008938412
+    "isotonica": 0.22588266839442275,
+    "sigmoide": 0.19302641937661838
   },
-  "limiar_aviso": 0.19512184769103283,
+  "limiar_aviso": 0.6,
   "cv": {
     "dobras": [
       {
         "dobra": 2,
-        "brier": 0.183621450913011,
+        "brier": 0.25746835783187366,
         "brier_referencia": 0.11222940854427349,
-        "pr_auc": 0.3687906260333942,
-        "f1": 0.5620915032679739
+        "pr_auc": 0.5548440384902714,
+        "f1": 0.2639656230816452
       },
       {
         "dobra": 3,
-        "brier": 0.07251551123971785,
+        "brier": 0.0703338304182057,
         "brier_referencia": 0.1062871044050076,
-        "pr_auc": 0.6628214368015514,
-        "f1": 0.7421686746987952
+        "pr_auc": 0.6265248501336201,
+        "f1": 0.5117004680187207
       },
       {
         "dobra": 4,
-        "brier": 0.3141378214445382,
+        "brier": 0.24852905666328703,
         "brier_referencia": 0.44517300935286486,
-        "pr_auc": 0.7660977712265717,
-        "f1": 0.6508172362555721
+        "pr_auc": 0.8409017730887296,
+        "f1": 0.6587887740029542
       },
       {
         "dobra": 5,
-        "brier": 0.21907322754563152,
+        "brier": 0.2186519317631801,
         "brier_referencia": 0.24631136658931554,
-        "pr_auc": 0.5248145599294647,
-        "f1": 0.4930747922437673
+        "pr_auc": 0.546947268906208,
+        "f1": 0.48525469168900803
       },
       {
         "dobra": 6,
-        "brier": 0.19795558930402202,
+        "brier": 0.17014892020654543,
         "brier_referencia": 0.2527514156690351,
-        "pr_auc": 0.6568467687006346,
-        "f1": 0.5710102489019033
+        "pr_auc": 0.7639924478163383,
+        "f1": 0.649325626204239
       }
     ],
-    "brier": 0.19746072008938412,
+    "brier": 0.19302641937661838,
     "brier_referencia": 0.23255046091209933,
-    "pr_auc": 0.5958742325383233,
-    "f1": 0.6038324910736024
+    "pr_auc": 0.6666420756870335,
+    "f1": 0.5138070365993135
   },
   "teste": {
+    "brier": 0.10646113695078756,
+    "brier_skill": 0.3190466983870547,
+    "pr_auc": 0.6597621957147589,
+    "pct_inicio": 0.1939629408248655,
+    "positivos_ja_criticos_pct": 0.5685670261941448,
+    "avisos_emitidos": 21,
+    "avisos_confirmados": 5,
+    "avisos_confirmados_pct": 0.23809523809523808,
+    "avisos_confirmados_ic": [
+      0.1210255868603182,
+      0.41494792830920557
+    ],
+    "avisos_falsos_por_mes": 1.7681076992890639,
+    "eventos": 14,
+    "eventos_avisados": 5,
+    "antecedencia_mediana_h": 40.0,
+    "taxa_horas_com_alerta": 0.10520023909145249,
+    "precision": 0.9261363636363636,
+    "recall": 0.50231124807396,
+    "f1": 0.6513486513486514
+  },
+  "intervalos_teste": {
+    "nivel": 0.9,
+    "bloco_dias": 7,
+    "blocos": 30,
+    "brier_produto": [
+      0.07019530057766038,
+      0.14561443338357602
+    ],
+    "brier_regra": [
+      0.06329629837071203,
+      0.15130183649735618
+    ],
+    "acerto_baixa": [
+      0.03289267064022944,
+      0.17421683569189583
+    ],
+    "acerto_media": [
+      0.07863066574944584,
+      0.3008658008658007
+    ],
+    "acerto_alta": [
+      0.8461538461538461,
+      0.9758331345735941
+    ],
+    "diferenca_brier": [
+      -0.011371417652504203,
+      0.014450326550872312
+    ],
+    "prob_produto_melhor_que_regra": 0.39
+  },
+  "faixas_teste": [
+    {
+      "faixa": "baixa",
+      "prob_minima": 0.0,
+      "acerto_teste_pct": 0.0985807441503644,
+      "horas_teste": 2607
+    },
+    {
+      "faixa": "media",
+      "prob_minima": 0.3,
+      "acerto_teste_pct": 0.17054263565891473,
+      "horas_teste": 387
+    },
+    {
+      "faixa": "alta",
+      "prob_minima": 0.6,
+      "acerto_teste_pct": 0.9261363636363636,
+      "horas_teste": 352
+    }
+  ],
+  "comparacao_nome": "proximidade",
+  "comparacao_teste": {
     "brier": 0.10433993803187516,
     "brier_skill": 0.33261444196543577,
     "pr_auc": 0.6567314834190686,
@@ -72,105 +147,32 @@
     "recall": 0.6040061633281972,
     "f1": 0.6463314097279472
   },
-  "intervalos_teste": {
-    "nivel": 0.9,
-    "bloco_dias": 7,
-    "blocos": 30,
-    "brier_produto": [
-      0.06329629837071203,
-      0.15130183649735618
-    ],
-    "brier_regra": [
-      0.0799643303335764,
-      0.15612341476394512
-    ],
-    "acerto_baixa": [
-      0.02835677779990973,
-      0.1745944387761576
-    ],
-    "acerto_media": [
-      0.3230769230769231,
-      0.7569911530349192
-    ],
-    "acerto_alta": [
-      0.7784690959165299,
-      0.949685534591195
-    ],
-    "diferenca_brier": [
-      -0.029175326775890433,
-      0.003984804432380052
-    ],
-    "prob_produto_melhor_que_regra": 0.89
-  },
-  "faixas_teste": [
-    {
-      "faixa": "baixa",
-      "prob_minima": 0.0,
-      "acerto_teste_pct": 0.0985273492286115,
-      "horas_teste": 2852
-    },
-    {
-      "faixa": "media",
-      "prob_minima": 0.3,
-      "acerto_teste_pct": 0.5601851851851852,
-      "horas_teste": 216
-    },
-    {
-      "faixa": "alta",
-      "prob_minima": 0.6,
-      "acerto_teste_pct": 0.8884892086330936,
-      "horas_teste": 278
-    }
-  ],
-  "comparacao_nome": "random_forest__completo",
-  "comparacao_teste": {
-    "brier": 0.11717849229180709,
-    "brier_skill": 0.250495688008498,
-    "pr_auc": 0.6319356629011889,
-    "pct_inicio": 0.1939629408248655,
-    "positivos_ja_criticos_pct": 0.5685670261941448,
-    "avisos_emitidos": 31,
-    "avisos_confirmados": 5,
-    "avisos_confirmados_pct": 0.16129032258064516,
-    "avisos_confirmados_ic": [
-      0.08078554403288794,
-      0.29617154231106824
-    ],
-    "avisos_falsos_por_mes": 2.873175011344729,
-    "eventos": 14,
-    "eventos_avisados": 6,
-    "antecedencia_mediana_h": 36.5,
-    "taxa_horas_com_alerta": 0.21548117154811716,
-    "precision": 0.5547850208044383,
-    "recall": 0.6163328197226502,
-    "f1": 0.583941605839416
-  },
   "comparacao_faixas_teste": [
     {
       "faixa": "baixa",
-      "horas": 2442,
-      "horas_pct": 0.7298266586969516,
-      "inicio_confirmado": 241,
-      "acerto_pct": 0.09868959868959869,
-      "prob_media": 0.1692155309893921,
-      "eventos_com_faixa_antes": 4
-    },
-    {
-      "faixa": "media",
-      "horas": 619,
-      "horas_pct": 0.184997011356844,
-      "inicio_confirmado": 165,
-      "acerto_pct": 0.2665589660743134,
-      "prob_media": 0.4202334552568007,
+      "horas": 2852,
+      "horas_pct": 0.8523610280932457,
+      "inicio_confirmado": 281,
+      "acerto_pct": 0.0985273492286115,
+      "prob_media": 0.14499200762393802,
       "eventos_com_faixa_antes": 5
     },
     {
+      "faixa": "media",
+      "horas": 216,
+      "horas_pct": 0.06455469216975493,
+      "inicio_confirmado": 121,
+      "acerto_pct": 0.5601851851851852,
+      "prob_media": 0.45584955107871933,
+      "eventos_com_faixa_antes": 2
+    },
+    {
       "faixa": "alta",
-      "horas": 285,
-      "horas_pct": 0.08517632994620443,
-      "inicio_confirmado": 243,
-      "acerto_pct": 0.8526315789473684,
-      "prob_media": 0.7818081213845668,
+      "horas": 278,
+      "horas_pct": 0.0830842797369994,
+      "inicio_confirmado": 247,
+      "acerto_pct": 0.8884892086330936,
+      "prob_media": 0.6713790694387815,
       "eventos_com_faixa_antes": 5
     }
   ],
