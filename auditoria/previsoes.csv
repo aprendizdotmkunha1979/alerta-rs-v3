@@ -2,3 +2,4 @@ feita_em,hora_dados,ultimo_dado_ons,valida_ate,latencia_ons_h,nivel,alerta,proba
 2026-12-11T11:26:36,2026-12-11 10:00:00,2026-12-09 22:00:00,2026-12-13 10:00:00,36,normal,False,0.1123,baixa,0.2592,0,True,random_forest__ponderado,6c48328f1f062138,,,,
 2026-12-11T12:06:28,2026-12-11 10:00:00,2026-12-09 22:00:00,2026-12-13 10:00:00,36,normal,False,0.1291,baixa,0.1869,0,True,proximidade,5207bfc2b6e450bf,,,,
 2026-12-14T11:06:46,2026-12-14 09:00:00,2026-12-12 21:00:00,2026-12-16 09:00:00,36,normal,False,0.1322,baixa,0.1925,0,True,proximidade,85bef031eeca5d65,baixa,desfavoravel,0,7
+2026-12-15T09:18:16,2026-12-15 09:00:00,2026-12-13 21:00:00,2026-12-17 09:00:00,36,normal,False,0.1591,baixa,0.1951,0,True,proximidade,27b3e5941132175e,baixa,desfavoravel,7,0
