@@ -1,7 +1,7 @@
 {
   "arquivos_geracao_processados": 48,
-  "linhas_brutas_brasil": 23664419,
-  "valores_nulos_imputados_zero_sul": 57528,
+  "linhas_brutas_brasil": 23683739,
+  "valores_nulos_imputados_zero_sul": 57600,
   "valores_nulos_usinas_fosseis_rs": 0,
   "horas_rs_fossil_incompletas_marcadas_nan": 0,
   "tratamento_vazios_rs_por_usina": {},
@@ -13,7 +13,7 @@
     "Resíduos Industriais",
     "Óleo Diesel"
   ],
-  "horas_consolidadas_sul_rs": 34608,
+  "horas_consolidadas_sul_rs": 34632,
   "escopo_alvo": "usinas fósseis do RS com ['CANDIOTA', 'PAMPA SUL'] no nome (Candiota)",
   "usinas_alvo": [
     "CANDIOTA III",
@@ -37,21 +37,21 @@
   "clima_horas_faltantes_na_grade": 0,
   "previsao_usada": true,
   "previsao_inicio": "2024-01-20 09:00:00",
-  "previsao_fim": "2026-12-16 23:00:00",
+  "previsao_fim": "2026-12-17 23:00:00",
   "previsao_pct_vazio_por_serie": {
     "temp_termico_c_d2": 1.8,
     "temp_termico_c_d3": 1.9,
     "chuva_mm_h_d2": 1.8,
     "chuva_mm_h_d3": 1.9,
     "vento100_eolico_kmh_d2": 4.4,
-    "vento100_eolico_kmh_d3": 4.5,
+    "vento100_eolico_kmh_d3": 4.4,
     "vento10_termico_kmh_d2": 1.8,
     "vento10_termico_kmh_d3": 1.9
   },
-  "fim_geracao_ons": "2026-12-12 23:00:00",
+  "fim_geracao_ons": "2026-12-13 23:00:00",
   "atraso_ons_medido_h": 34.0,
-  "fim_clima": "2026-12-14 09:00:00",
-  "horas_na_grade": 34642,
+  "fim_clima": "2026-12-15 09:00:00",
+  "horas_na_grade": 34666,
   "horas_sem_registro_de_geracao": 34,
   "versao": "V3",
   "parametros": {
@@ -101,7 +101,7 @@
   "colunas_removidas_constantes": [
     "sul_nuclear_mw"
   ],
-  "linhas_apos_features_antes_dropna": 34642,
+  "linhas_apos_features_antes_dropna": 34666,
   "linhas_removidas_por_nulos": 574,
   "linhas_removidas_sem_janela_futura_completa": 48,
   "nulos_por_coluna_antes_dropna": {
@@ -185,46 +185,46 @@
     "rs_indice_inversao_termica": 23
   },
   "linhas_removidas_total": 526,
-  "linhas_finais_dataset_ml": 34068,
+  "linhas_finais_dataset_ml": 34092,
   "periodo_inicio": "2023-01-09 12:00:00",
-  "periodo_fim": "2026-12-10 23:00:00",
+  "periodo_fim": "2026-12-11 23:00:00",
   "coluna_alvo": "alvo_inicio_48h",
   "definicao_alvo": "hora calma (média de 24h observada abaixo do limiar) em que a média real fica acima do limiar em algum momento das próximas 48h",
-  "limiar_acionamento_critico_mw": 607.93,
+  "limiar_acionamento_critico_mw": 608.0,
   "divisao_temporal": {
-    "corte_treino": "2026-03-03 15:00:00",
-    "inicio_teste_minimo": "2026-03-10 15:00:00",
-    "linhas_treino": 27292,
+    "corte_treino": "2026-03-04 11:00:00",
+    "inicio_teste_minimo": "2026-03-11 11:00:00",
+    "linhas_treino": 27312,
     "linhas_purga": 168,
-    "linhas_teste": 6608,
-    "inicio_teste": "2026-03-10 16:00:00"
+    "linhas_teste": 6612,
+    "inicio_teste": "2026-03-11 12:00:00"
   },
   "alvo_por_conjunto": {
     "treino": {
-      "horas_calmas": 20511,
-      "horas_com_inicio_em_48h": 3144,
-      "pct_inicio": 15.33,
-      "horas_criticas": 6781
+      "horas_calmas": 20537,
+      "horas_com_inicio_em_48h": 3117,
+      "pct_inicio": 15.18,
+      "horas_criticas": 6775
     },
     "teste": {
-      "horas_calmas": 3337,
-      "horas_com_inicio_em_48h": 664,
-      "pct_inicio": 19.9,
-      "horas_criticas": 3271
+      "horas_calmas": 3346,
+      "horas_com_inicio_em_48h": 649,
+      "pct_inicio": 19.4,
+      "horas_criticas": 3266
     }
   },
-  "horas_com_previsao_tempo_pct": 72.4,
+  "horas_com_previsao_tempo_pct": 72.5,
   "dispersao_prevista": {
     "disponivel": true,
-    "horas_com_dispersao_prevista": 25319,
+    "horas_com_dispersao_prevista": 25343,
     "pct_desfavoravel": 37.5,
     "pct_desfavoravel_em_periodo_critico": 32.6
   },
   "dispersao_prevista_vs_observada": {
     "disponivel": true,
     "rodada_dias_antes": 2,
-    "horas_comparadas": 25394,
-    "pct_horas_desfavoraveis_observadas": 7.4,
+    "horas_comparadas": 25418,
+    "pct_horas_desfavoraveis_observadas": 7.3,
     "concordancia_pct": 89.1,
     "sensibilidade_pct": 65.1,
     "precisao_pct": 36.6,
@@ -233,9 +233,9 @@
   "horas_recentes_previsao": {
     "arquivo": "data/processed/horas_recentes.csv",
     "horas": 82,
-    "inicio": "2026-12-11 00:00:00",
-    "fim": "2026-12-14 09:00:00",
-    "fim_dados_brutos": "2026-12-14 09:00:00"
+    "inicio": "2026-12-12 00:00:00",
+    "fim": "2026-12-15 09:00:00",
+    "fim_dados_brutos": "2026-12-15 09:00:00"
   },
   "n_features_modelo": 76,
   "features_modelo": [

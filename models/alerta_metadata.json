@@ -3,226 +3,226 @@
   "criterio_selecao": "menor Brier médio na validação walk-forward (calibração transferida)",
   "calibracao": "sigmoide",
   "cv_brier_por_calibracao": {
-    "isotonica": 0.1999548606467289,
-    "sigmoide": 0.19765417760540566
+    "isotonica": 0.20042916308090883,
+    "sigmoide": 0.19746072008938412
   },
-  "limiar_aviso": 0.1925397622284139,
+  "limiar_aviso": 0.19512184769103283,
   "cv": {
     "dobras": [
       {
         "dobra": 2,
-        "brier": 0.1851969145263549,
-        "brier_referencia": 0.11302045633034359,
+        "brier": 0.183621450913011,
+        "brier_referencia": 0.11222940854427349,
         "pr_auc": 0.3687906260333942,
         "f1": 0.5620915032679739
       },
       {
         "dobra": 3,
-        "brier": 0.0672628261852667,
-        "brier_referencia": 0.10075663650460619,
-        "pr_auc": 0.6566364539808167,
-        "f1": 0.7352185089974294
+        "brier": 0.07251551123971785,
+        "brier_referencia": 0.1062871044050076,
+        "pr_auc": 0.6628214368015514,
+        "f1": 0.7421686746987952
       },
       {
         "dobra": 4,
-        "brier": 0.32564141658689494,
-        "brier_referencia": 0.455468169656519,
-        "pr_auc": 0.7667658780398467,
-        "f1": 0.6580829756795422
+        "brier": 0.3141378214445382,
+        "brier_referencia": 0.44517300935286486,
+        "pr_auc": 0.7660977712265717,
+        "f1": 0.6508172362555721
       },
       {
         "dobra": 5,
-        "brier": 0.21913503923788344,
-        "brier_referencia": 0.24640568238735155,
+        "brier": 0.21907322754563152,
+        "brier_referencia": 0.24631136658931554,
         "pr_auc": 0.5248145599294647,
         "f1": 0.4930747922437673
       },
       {
         "dobra": 6,
-        "brier": 0.19103469149062832,
-        "brier_referencia": 0.24552550527091013,
-        "pr_auc": 0.6465507957886936,
-        "f1": 0.558641975308642
+        "brier": 0.19795558930402202,
+        "brier_referencia": 0.2527514156690351,
+        "pr_auc": 0.6568467687006346,
+        "f1": 0.5710102489019033
       }
     ],
-    "brier": 0.19765417760540566,
-    "brier_referencia": 0.2322352900299461,
-    "pr_auc": 0.5927116627544431,
-    "f1": 0.601421951099471
+    "brier": 0.19746072008938412,
+    "brier_referencia": 0.23255046091209933,
+    "pr_auc": 0.5958742325383233,
+    "f1": 0.6038324910736024
   },
   "teste": {
-    "brier": 0.10504092208716824,
-    "brier_skill": 0.3409719485544389,
-    "pr_auc": 0.6673081240706915,
-    "pct_inicio": 0.19898112076715613,
-    "positivos_ja_criticos_pct": 0.5662650602409639,
+    "brier": 0.10433993803187516,
+    "brier_skill": 0.33261444196543577,
+    "pr_auc": 0.6567314834190686,
+    "pct_inicio": 0.1939629408248655,
+    "positivos_ja_criticos_pct": 0.5685670261941448,
     "avisos_emitidos": 21,
-    "avisos_confirmados": 5,
-    "avisos_confirmados_pct": 0.23809523809523808,
+    "avisos_confirmados": 4,
+    "avisos_confirmados_pct": 0.19047619047619047,
     "avisos_confirmados_ic": [
-      0.1210255868603182,
-      0.41494792830920557
+      0.08852026505608854,
+      0.3630847983260759
     ],
-    "avisos_falsos_por_mes": 1.7691781443923111,
-    "eventos": 15,
-    "eventos_avisados": 6,
-    "antecedencia_mediana_h": 35.0,
-    "taxa_horas_com_alerta": 0.17350913994605932,
-    "precision": 0.7029360967184801,
-    "recall": 0.6129518072289156,
-    "f1": 0.6548672566371682
+    "avisos_falsos_por_mes": 1.8786144304946304,
+    "eventos": 14,
+    "eventos_avisados": 5,
+    "antecedencia_mediana_h": 40.0,
+    "taxa_horas_com_alerta": 0.16855947399880455,
+    "precision": 0.6950354609929078,
+    "recall": 0.6040061633281972,
+    "f1": 0.6463314097279472
   },
   "intervalos_teste": {
     "nivel": 0.9,
     "bloco_dias": 7,
-    "blocos": 31,
+    "blocos": 30,
     "brier_produto": [
-      0.0654807913630477,
-      0.14950546732899692
+      0.06329629837071203,
+      0.15130183649735618
     ],
     "brier_regra": [
-      0.09206105402074985,
-      0.19133613594970303
+      0.0799643303335764,
+      0.15612341476394512
     ],
     "acerto_baixa": [
-      0.036512748335408435,
-      0.1723731410644751
+      0.02835677779990973,
+      0.1745944387761576
     ],
     "acerto_media": [
-      0.32478920230512587,
-      0.7647684605757196
+      0.3230769230769231,
+      0.7569911530349192
     ],
     "acerto_alta": [
-      0.7900934094447327,
-      0.951374018962936
+      0.7784690959165299,
+      0.949685534591195
     ],
     "diferenca_brier": [
-      -0.05910826310634583,
-      -0.01358491090474754
+      -0.029175326775890433,
+      0.003984804432380052
     ],
-    "prob_produto_melhor_que_regra": 0.998
+    "prob_produto_melhor_que_regra": 0.89
   },
   "faixas_teste": [
     {
       "faixa": "baixa",
       "prob_minima": 0.0,
-      "acerto_teste_pct": 0.0996114447191805,
-      "horas_teste": 2831
+      "acerto_teste_pct": 0.0985273492286115,
+      "horas_teste": 2852
     },
     {
       "faixa": "media",
       "prob_minima": 0.3,
-      "acerto_teste_pct": 0.5648148148148148,
+      "acerto_teste_pct": 0.5601851851851852,
       "horas_teste": 216
     },
     {
       "faixa": "alta",
       "prob_minima": 0.6,
-      "acerto_teste_pct": 0.896551724137931,
-      "horas_teste": 290
+      "acerto_teste_pct": 0.8884892086330936,
+      "horas_teste": 278
     }
   ],
-  "comparacao_nome": "logistica_enxuta__ponderado",
+  "comparacao_nome": "random_forest__completo",
   "comparacao_teste": {
-    "brier": 0.14114606189760756,
-    "brier_skill": 0.11444785238649335,
-    "pr_auc": 0.4335394060238183,
-    "pct_inicio": 0.19898112076715613,
-    "positivos_ja_criticos_pct": 0.5662650602409639,
-    "avisos_emitidos": 58,
-    "avisos_confirmados": 11,
-    "avisos_confirmados_pct": 0.1896551724137931,
+    "brier": 0.11717849229180709,
+    "brier_skill": 0.250495688008498,
+    "pr_auc": 0.6319356629011889,
+    "pct_inicio": 0.1939629408248655,
+    "positivos_ja_criticos_pct": 0.5685670261941448,
+    "avisos_emitidos": 31,
+    "avisos_confirmados": 5,
+    "avisos_confirmados_pct": 0.16129032258064516,
     "avisos_confirmados_ic": [
-      0.11957699881140016,
-      0.28739643472317244
+      0.08078554403288794,
+      0.29617154231106824
     ],
-    "avisos_falsos_por_mes": 5.196960799152414,
-    "eventos": 15,
-    "eventos_avisados": 9,
-    "antecedencia_mediana_h": 34.0,
-    "taxa_horas_com_alerta": 0.3140545400059934,
-    "precision": 0.37404580152671757,
-    "recall": 0.5903614457831325,
-    "f1": 0.45794392523364486
+    "avisos_falsos_por_mes": 2.873175011344729,
+    "eventos": 14,
+    "eventos_avisados": 6,
+    "antecedencia_mediana_h": 36.5,
+    "taxa_horas_com_alerta": 0.21548117154811716,
+    "precision": 0.5547850208044383,
+    "recall": 0.6163328197226502,
+    "f1": 0.583941605839416
   },
   "comparacao_faixas_teste": [
     {
       "faixa": "baixa",
-      "horas": 2617,
-      "horas_pct": 0.7842373389271801,
-      "inicio_confirmado": 344,
-      "acerto_pct": 0.13144822315628582,
-      "prob_media": 0.12434146466816412,
-      "eventos_com_faixa_antes": 6
+      "horas": 2442,
+      "horas_pct": 0.7298266586969516,
+      "inicio_confirmado": 241,
+      "acerto_pct": 0.09868959868959869,
+      "prob_media": 0.1692155309893921,
+      "eventos_com_faixa_antes": 4
     },
     {
       "faixa": "media",
-      "horas": 466,
-      "horas_pct": 0.13964638897213066,
-      "inicio_confirmado": 172,
-      "acerto_pct": 0.36909871244635195,
-      "prob_media": 0.4199623386289226,
-      "eventos_com_faixa_antes": 8
+      "horas": 619,
+      "horas_pct": 0.184997011356844,
+      "inicio_confirmado": 165,
+      "acerto_pct": 0.2665589660743134,
+      "prob_media": 0.4202334552568007,
+      "eventos_com_faixa_antes": 5
     },
     {
       "faixa": "alta",
-      "horas": 254,
-      "horas_pct": 0.07611627210068925,
-      "inicio_confirmado": 148,
-      "acerto_pct": 0.5826771653543307,
-      "prob_media": 0.8251151308008507,
+      "horas": 285,
+      "horas_pct": 0.08517632994620443,
+      "inicio_confirmado": 243,
+      "acerto_pct": 0.8526315789473684,
+      "prob_media": 0.7818081213845668,
       "eventos_com_faixa_antes": 5
     }
   ],
   "proximidade_teste": {
-    "brier": 0.10504092208716824,
-    "brier_skill": 0.3409719485544389,
-    "pr_auc": 0.6673081240706915,
-    "pct_inicio": 0.19898112076715613,
-    "positivos_ja_criticos_pct": 0.5662650602409639,
+    "brier": 0.10433993803187516,
+    "brier_skill": 0.33261444196543577,
+    "pr_auc": 0.6567314834190686,
+    "pct_inicio": 0.1939629408248655,
+    "positivos_ja_criticos_pct": 0.5685670261941448,
     "avisos_emitidos": 21,
-    "avisos_confirmados": 5,
-    "avisos_confirmados_pct": 0.23809523809523808,
+    "avisos_confirmados": 4,
+    "avisos_confirmados_pct": 0.19047619047619047,
     "avisos_confirmados_ic": [
-      0.1210255868603182,
-      0.41494792830920557
+      0.08852026505608854,
+      0.3630847983260759
     ],
-    "avisos_falsos_por_mes": 1.7691781443923111,
-    "eventos": 15,
-    "eventos_avisados": 6,
-    "antecedencia_mediana_h": 35.0,
-    "taxa_horas_com_alerta": 0.17350913994605932,
-    "precision": 0.7029360967184801,
-    "recall": 0.6129518072289156,
-    "f1": 0.6548672566371682
+    "avisos_falsos_por_mes": 1.8786144304946304,
+    "eventos": 14,
+    "eventos_avisados": 5,
+    "antecedencia_mediana_h": 40.0,
+    "taxa_horas_com_alerta": 0.16855947399880455,
+    "precision": 0.6950354609929078,
+    "recall": 0.6040061633281972,
+    "f1": 0.6463314097279472
   },
   "proximidade_faixas_teste": [
     {
       "faixa": "baixa",
-      "horas": 2831,
-      "horas_pct": 0.8483667965238237,
-      "inicio_confirmado": 282,
-      "acerto_pct": 0.0996114447191805,
-      "prob_media": 0.14318366793531365,
+      "horas": 2852,
+      "horas_pct": 0.8523610280932457,
+      "inicio_confirmado": 281,
+      "acerto_pct": 0.0985273492286115,
+      "prob_media": 0.14499200762393802,
       "eventos_com_faixa_antes": 5
     },
     {
       "faixa": "media",
       "horas": 216,
-      "horas_pct": 0.06472879832184597,
-      "inicio_confirmado": 122,
-      "acerto_pct": 0.5648148148148148,
-      "prob_media": 0.45664783173813256,
+      "horas_pct": 0.06455469216975493,
+      "inicio_confirmado": 121,
+      "acerto_pct": 0.5601851851851852,
+      "prob_media": 0.45584955107871933,
       "eventos_com_faixa_antes": 2
     },
     {
       "faixa": "alta",
-      "horas": 290,
-      "horas_pct": 0.08690440515433023,
-      "inicio_confirmado": 260,
-      "acerto_pct": 0.896551724137931,
-      "prob_media": 0.6682194744719885,
-      "eventos_com_faixa_antes": 6
+      "horas": 278,
+      "horas_pct": 0.0830842797369994,
+      "inicio_confirmado": 247,
+      "acerto_pct": 0.8884892086330936,
+      "prob_media": 0.6713790694387815,
+      "eventos_com_faixa_antes": 5
     }
   ]
 }

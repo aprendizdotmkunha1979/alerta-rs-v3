@@ -377,45 +377,6 @@
       "ultima_modificacao_ons": "2026-12-01T22:08:43.979300"
     },
     {
-      "categoria": "previsao_clima_rs",
-      "arquivo_local": "data/raw/previsao_clima_rs/previsao_candiota.csv",
-      "url_origem": "https://previous-runs-api.open-meteo.com/v1/forecast?latitude=-31.5578&longitude=-53.6736&hourly=temperature_2m_previous_day2%2Ctemperature_2m_previous_day3%2Cprecipitation_previous_day2%2Cprecipitation_previous_day3%2Cwind_speed_100m_previous_day2%2Cwind_speed_100m_previous_day3%2Cwind_speed_10m_previous_day2%2Cwind_speed_10m_previous_day3&timezone=America%2FSao_Paulo&start_date=2026-12-01&end_date=2026-12-16",
-      "tamanho_bytes": 1812628,
-      "sha256": "3b35aa14d2b312af7a26bc45e894fe6be7c80fe53d8b2c1280002263705d21fb",
-      "polo": "candiota",
-      "periodo": [
-        "2024-01-01",
-        "2026-12-16"
-      ],
-      "registros": 25944
-    },
-    {
-      "categoria": "previsao_clima_rs",
-      "arquivo_local": "data/raw/previsao_clima_rs/previsao_osorio.csv",
-      "url_origem": "https://previous-runs-api.open-meteo.com/v1/forecast?latitude=-29.89&longitude=-50.27&hourly=temperature_2m_previous_day2%2Ctemperature_2m_previous_day3%2Cprecipitation_previous_day2%2Cprecipitation_previous_day3%2Cwind_speed_100m_previous_day2%2Cwind_speed_100m_previous_day3%2Cwind_speed_10m_previous_day2%2Cwind_speed_10m_previous_day3&timezone=America%2FSao_Paulo&start_date=2026-12-01&end_date=2026-12-16",
-      "tamanho_bytes": 1738074,
-      "sha256": "e047185952bdad89b5b2895dc20f6f4bec0d01406379dc775eca670167451ccb",
-      "polo": "osorio",
-      "periodo": [
-        "2024-01-01",
-        "2026-12-16"
-      ],
-      "registros": 25944
-    },
-    {
-      "categoria": "previsao_clima_rs",
-      "arquivo_local": "data/raw/previsao_clima_rs/previsao_santa_vitoria_do_palmar.csv",
-      "url_origem": "https://previous-runs-api.open-meteo.com/v1/forecast?latitude=-33.52&longitude=-53.37&hourly=temperature_2m_previous_day2%2Ctemperature_2m_previous_day3%2Cprecipitation_previous_day2%2Cprecipitation_previous_day3%2Cwind_speed_100m_previous_day2%2Cwind_speed_100m_previous_day3%2Cwind_speed_10m_previous_day2%2Cwind_speed_10m_previous_day3&timezone=America%2FSao_Paulo&start_date=2026-12-01&end_date=2026-12-16",
-      "tamanho_bytes": 2184005,
-      "sha256": "bf20b662c106572021f2d44b0f924b7d50a37dea1a5b651594164811a2c5cffe",
-      "polo": "santa_vitoria_do_palmar",
-      "periodo": [
-        "2024-01-01",
-        "2026-12-16"
-      ],
-      "registros": 25944
-    },
-    {
       "categoria": "geracao_horaria",
       "arquivo_local": "data/raw/geracao_horaria/GERACAO_USINA-2_2023_01.csv",
       "url_origem": "https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/geracao_usina_2_ho/GERACAO_USINA-2_2023_01.csv",
@@ -804,16 +765,16 @@
       "arquivo_local": "data/raw/geracao_horaria/GERACAO_USINA-2_2026_11.csv",
       "url_origem": "https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/geracao_usina_2_ho/GERACAO_USINA-2_2026_11.csv",
       "tamanho_bytes": 65126429,
-      "sha256": "69845f4367de52d09880c3249faa1014823f5d269ec489c4fa229d8949409edf",
-      "ultima_modificacao_ons": "2026-12-13T22:07:56.864219"
+      "sha256": "f3483c4375213c52e46e7140f93a3145c4f85df8ed81d202f970020b614daaf4",
+      "ultima_modificacao_ons": "2026-12-14T22:09:16.156096"
     },
     {
       "categoria": "geracao_horaria",
       "arquivo_local": "data/raw/geracao_horaria/GERACAO_USINA-2_2026_12.csv",
       "url_origem": "https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/geracao_usina_2_ho/GERACAO_USINA-2_2026_12.csv",
-      "tamanho_bytes": 25904407,
-      "sha256": "8b4c83c2a2dcc20a269c4c263b62744ce6f434f7b99c7370eea68dd0dc8f6168",
-      "ultima_modificacao_ons": "2026-12-13T22:05:32.289691"
+      "tamanho_bytes": 28394498,
+      "sha256": "f6d94e28c2d5e24c49f362f8acb3f753227d3235fd90e3142b7f4b3a054bd0c5",
+      "ultima_modificacao_ons": "2026-12-14T22:06:57.654448"
     },
     {
       "categoria": "carga_energia",
@@ -843,9 +804,9 @@
       "categoria": "carga_energia",
       "arquivo_local": "data/raw/carga_energia/CARGA_ENERGIA_2026.csv",
       "url_origem": "https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/carga_energia_di/CARGA_ENERGIA_2026.csv",
-      "tamanho_bytes": 56456,
-      "sha256": "487d7820004abeac2256fdd90bb7ef402e794e1219843eeb4cbeff1036027279",
-      "ultima_modificacao_ons": "2026-12-13T22:01:04.580431"
+      "tamanho_bytes": 56611,
+      "sha256": "21276813dad909838bb14e2d71bb375227da166c76e62946efbb9fe53672fda7",
+      "ultima_modificacao_ons": "2026-12-14T22:01:08.707758"
     },
     {
       "categoria": "cmo_semi_horario",
@@ -875,9 +836,9 @@
       "categoria": "cmo_semi_horario",
       "arquivo_local": "data/raw/cmo_semi_horario/CMO_SEMIHORARIO_2026.csv",
       "url_origem": "https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/cmo_tm/CMO_SEMIHORARIO_2026.csv",
-      "tamanho_bytes": 2343263,
-      "sha256": "d775f26493aebf4126d617f0df44149cc45d753bb0863a76324a5ebd85232656",
-      "ultima_modificacao_ons": "2026-12-13T22:01:36.638341"
+      "tamanho_bytes": 2350038,
+      "sha256": "b9431f5574a1038e271da81f14a430058850f3c78d3638555ade2810276779a7",
+      "ultima_modificacao_ons": "2026-12-14T22:01:33.324026"
     },
     {
       "categoria": "ear_subsistema",
@@ -907,9 +868,9 @@
       "categoria": "ear_subsistema",
       "arquivo_local": "data/raw/ear_subsistema/EAR_DIARIO_SUBSISTEMA_2026.csv",
       "url_origem": "https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/ear_subsistema_di/EAR_DIARIO_SUBSISTEMA_2026.csv",
-      "tamanho_bytes": 67743,
-      "sha256": "f5da81685836dd4e232f8e51f74fd73bd7b9a54eb0e137506481448c57df9d45",
-      "ultima_modificacao_ons": "2026-12-13T22:02:00.443636"
+      "tamanho_bytes": 67934,
+      "sha256": "2e9170847e34176ce549f6463b00aa53429f8cb1556bebfc7f6f8366a507c62f",
+      "ultima_modificacao_ons": "2026-12-14T22:02:00.501630"
     },
     {
       "categoria": "ena_subsistema",
@@ -939,46 +900,46 @@
       "categoria": "ena_subsistema",
       "arquivo_local": "data/raw/ena_subsistema/ENA_DIARIO_SUBSISTEMA_2026.csv",
       "url_origem": "https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/ena_subsistema_di/ENA_DIARIO_SUBSISTEMA_2026.csv",
-      "tamanho_bytes": 87715,
-      "sha256": "b21b2498681b54032cc02c305a93a7c96674ed5eff704cc2a1c84226435f20e4",
-      "ultima_modificacao_ons": "2026-12-13T22:02:21.958134"
+      "tamanho_bytes": 87961,
+      "sha256": "b7b07d208741500a9f2b1e2af54c8e04259be7f4d8abb719a3c64ef17fcb6020",
+      "ultima_modificacao_ons": "2026-12-14T22:02:20.609832"
     },
     {
       "categoria": "clima_rs",
       "arquivo_local": "data/raw/clima_rs/clima_horario_candiota.csv",
-      "url_origem": "https://archive-api.open-meteo.com/v1/archive?latitude=-31.5578&longitude=-53.6736&start_date=2023-01-01&end_date=2026-12-09&hourly=temperature_2m%2Crelative_humidity_2m%2Cwind_speed_10m%2Csurface_pressure&timezone=America%2FSao_Paulo",
-      "tamanho_bytes": 1541117,
-      "sha256": "4d9993efbafcd70e0eecbf21375dc3c8ad1de53ec9129157608022ad0d3b9294",
+      "url_origem": "https://archive-api.open-meteo.com/v1/archive?latitude=-31.5578&longitude=-53.6736&start_date=2023-01-01&end_date=2026-12-10&hourly=temperature_2m%2Crelative_humidity_2m%2Cwind_speed_10m%2Csurface_pressure&timezone=America%2FSao_Paulo",
+      "tamanho_bytes": 1542196,
+      "sha256": "d0e1826ea864e91b95514c68663c5e22fb6c424dd5b277e2621cdf4c1df29324",
       "polo": "candiota",
       "periodo": [
         "2023-01-01",
-        "2026-12-09"
+        "2026-12-10"
       ],
-      "registros": 34536
+      "registros": 34560
     },
     {
       "categoria": "clima_rs",
       "arquivo_local": "data/raw/clima_rs/clima_horario_canoas.csv",
-      "url_origem": "https://archive-api.open-meteo.com/v1/archive?latitude=-29.9178&longitude=-51.1836&start_date=2023-01-01&end_date=2026-12-09&hourly=temperature_2m%2Crelative_humidity_2m%2Cwind_speed_10m%2Csurface_pressure&timezone=America%2FSao_Paulo",
-      "tamanho_bytes": 1498522,
-      "sha256": "0cefcb4e54fbd898a9a9944fbb3f3fb44ca85a33989e3884e6da6c264f8d574e",
+      "url_origem": "https://archive-api.open-meteo.com/v1/archive?latitude=-29.9178&longitude=-51.1836&start_date=2023-01-01&end_date=2026-12-10&hourly=temperature_2m%2Crelative_humidity_2m%2Cwind_speed_10m%2Csurface_pressure&timezone=America%2FSao_Paulo",
+      "tamanho_bytes": 1499577,
+      "sha256": "c57f3c5220b04cf7e56d786df4d415f0def647b1ecd00676678583ba53c5d4a7",
       "polo": "canoas",
       "periodo": [
         "2023-01-01",
-        "2026-12-09"
+        "2026-12-10"
       ],
-      "registros": 34536
+      "registros": 34560
     },
     {
       "categoria": "clima_rs_recente",
       "arquivo_local": "data/raw/clima_rs/clima_recente_candiota.csv",
       "url_origem": "https://api.open-meteo.com/v1/forecast?latitude=-31.5578&longitude=-53.6736&hourly=temperature_2m%2Crelative_humidity_2m%2Cwind_speed_10m%2Csurface_pressure&timezone=America%2FSao_Paulo&past_days=10&forecast_days=1",
-      "tamanho_bytes": 4822,
-      "sha256": "bf2a3a48d336863a0c00c4d834b738a6047d6726e40bcf1104d168c5e8e5353c",
+      "tamanho_bytes": 4825,
+      "sha256": "2eceaa7ddeba08ae893614b4351f20d1f29f78d1c9c088c8ff66f6835ccb96b7",
       "polo": "candiota",
       "periodo": [
-        "2026-12-10T00:00",
-        "2026-12-14T09:00"
+        "2026-12-11T00:00",
+        "2026-12-15T09:00"
       ],
       "registros": 106
     },
@@ -986,40 +947,79 @@
       "categoria": "clima_rs_recente",
       "arquivo_local": "data/raw/clima_rs/clima_recente_canoas.csv",
       "url_origem": "https://api.open-meteo.com/v1/forecast?latitude=-29.9178&longitude=-51.1836&hourly=temperature_2m%2Crelative_humidity_2m%2Cwind_speed_10m%2Csurface_pressure&timezone=America%2FSao_Paulo&past_days=10&forecast_days=1",
-      "tamanho_bytes": 4711,
-      "sha256": "bc41907c27db55d30449662063a837f23a419b4b30f9ac498ef00dbf7578bb9f",
+      "tamanho_bytes": 4707,
+      "sha256": "3b5f883c894ba2fabfe97ba3d4aa0d0f5b5a5f1128c8da0b01589f44d3a7b21c",
       "polo": "canoas",
       "periodo": [
-        "2026-12-10T00:00",
-        "2026-12-14T09:00"
+        "2026-12-11T00:00",
+        "2026-12-15T09:00"
       ],
       "registros": 106
+    },
+    {
+      "categoria": "previsao_clima_rs",
+      "arquivo_local": "data/raw/previsao_clima_rs/previsao_candiota.csv",
+      "url_origem": "https://previous-runs-api.open-meteo.com/v1/forecast?latitude=-31.5578&longitude=-53.6736&hourly=temperature_2m_previous_day2%2Ctemperature_2m_previous_day3%2Cprecipitation_previous_day2%2Cprecipitation_previous_day3%2Cwind_speed_100m_previous_day2%2Cwind_speed_100m_previous_day3%2Cwind_speed_10m_previous_day2%2Cwind_speed_10m_previous_day3&timezone=America%2FSao_Paulo&start_date=2026-12-01&end_date=2026-12-17",
+      "tamanho_bytes": 1814321,
+      "sha256": "f92ee862e671c049564aab13c3f0df9374be5cefdc8fdb048db89e716192c6bc",
+      "polo": "candiota",
+      "periodo": [
+        "2024-01-01",
+        "2026-12-17"
+      ],
+      "registros": 25968
+    },
+    {
+      "categoria": "previsao_clima_rs",
+      "arquivo_local": "data/raw/previsao_clima_rs/previsao_osorio.csv",
+      "url_origem": "https://previous-runs-api.open-meteo.com/v1/forecast?latitude=-29.89&longitude=-50.27&hourly=temperature_2m_previous_day2%2Ctemperature_2m_previous_day3%2Cprecipitation_previous_day2%2Cprecipitation_previous_day3%2Cwind_speed_100m_previous_day2%2Cwind_speed_100m_previous_day3%2Cwind_speed_10m_previous_day2%2Cwind_speed_10m_previous_day3&timezone=America%2FSao_Paulo&start_date=2026-12-01&end_date=2026-12-17",
+      "tamanho_bytes": 1739707,
+      "sha256": "34cfa58a9a899d564e922cb3a2ae1603c0715a4b806b937ae16acaa4279411b9",
+      "polo": "osorio",
+      "periodo": [
+        "2024-01-01",
+        "2026-12-17"
+      ],
+      "registros": 25968
+    },
+    {
+      "categoria": "previsao_clima_rs",
+      "arquivo_local": "data/raw/previsao_clima_rs/previsao_santa_vitoria_do_palmar.csv",
+      "url_origem": "https://previous-runs-api.open-meteo.com/v1/forecast?latitude=-33.52&longitude=-53.37&hourly=temperature_2m_previous_day2%2Ctemperature_2m_previous_day3%2Cprecipitation_previous_day2%2Cprecipitation_previous_day3%2Cwind_speed_100m_previous_day2%2Cwind_speed_100m_previous_day3%2Cwind_speed_10m_previous_day2%2Cwind_speed_10m_previous_day3&timezone=America%2FSao_Paulo&start_date=2026-12-01&end_date=2026-12-17",
+      "tamanho_bytes": 2186043,
+      "sha256": "5f6d0c81a2414b6e372270cfdc0be4b60e426794e1470d4caf091ee846174dab",
+      "polo": "santa_vitoria_do_palmar",
+      "periodo": [
+        "2024-01-01",
+        "2026-12-17"
+      ],
+      "registros": 25968
     }
   ],
   "fontes": {
     "geracao_horaria": {
       "fonte": "Portal Dados Abertos ONS (dados.ons.org.br)",
-      "coletado_em_utc": "2026-12-14T12:41:30.590568+00:00"
+      "coletado_em_utc": "2026-12-15T12:15:54.879024+00:00"
     },
     "carga_energia": {
       "fonte": "Portal Dados Abertos ONS (dados.ons.org.br)",
-      "coletado_em_utc": "2026-12-14T12:41:30.590606+00:00"
+      "coletado_em_utc": "2026-12-15T12:15:54.879043+00:00"
     },
     "cmo_semi_horario": {
       "fonte": "Portal Dados Abertos ONS (dados.ons.org.br)",
-      "coletado_em_utc": "2026-12-14T12:41:30.590613+00:00"
+      "coletado_em_utc": "2026-12-15T12:15:54.879047+00:00"
     },
     "ear_subsistema": {
       "fonte": "Portal Dados Abertos ONS (dados.ons.org.br)",
-      "coletado_em_utc": "2026-12-14T12:45:08.494253+00:00"
+      "coletado_em_utc": "2026-12-15T12:16:15.198465+00:00"
     },
     "ena_subsistema": {
       "fonte": "Portal Dados Abertos ONS (dados.ons.org.br)",
-      "coletado_em_utc": "2026-12-14T12:45:08.494288+00:00"
+      "coletado_em_utc": "2026-12-15T12:16:15.198501+00:00"
     },
     "clima_rs": {
       "fonte": "Open-Meteo Historical Weather API",
-      "coletado_em_utc": "2026-12-14T12:45:52.230006+00:00"
+      "coletado_em_utc": "2026-12-15T12:17:02.324717+00:00"
     },
     "despacho_termico": {
       "fonte": "Portal Dados Abertos ONS — Geração Térmica por Motivo de Despacho",
@@ -1027,11 +1027,11 @@
     },
     "clima_rs_recente": {
       "fonte": "Open-Meteo Forecast API (somente horas passadas)",
-      "coletado_em_utc": "2026-12-14T12:45:58.276232+00:00"
+      "coletado_em_utc": "2026-12-15T12:17:07.373795+00:00"
     },
     "previsao_clima_rs": {
       "fonte": "Open-Meteo Previous Runs API (previsões já emitidas)",
-      "coletado_em_utc": "2026-12-14T12:28:01.592800+00:00"
+      "coletado_em_utc": "2026-12-15T12:17:28.125562+00:00"
     }
   }
 }
