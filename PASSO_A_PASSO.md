@@ -1096,6 +1096,37 @@ ver o teste; este resultado vale como descrição, não como prova.
 
 ---
 
+## Passo 17 — Risco × internações respiratórias, DATASUS (16/12/2026): inconclusivo
+
+Regras em `PROTOCOLO_SAUDE.md`; scripts `ingest_sih.py` e `validar_saude.py`. Foram 919 dias, de
+22/01/2024 a 28/07/2026: 144 de risco alto, 233 moderado e 542 baixo. Só 15 meses têm dias de
+risco alto e baixo. RR = razão de taxas de internação de D+1 a D+3, com mês/ano, dia da semana e
+temperatura descontados.
+
+| Análise | RR alto × baixo | Intervalo de 90% | RR detectável |
+|---|---|---|---|
+| **Respiratórias (principal)** | **0,96** | 0,83 a 1,11 | 1,25 |
+| Lesões (controle) | 1,01 | 0,87 a 1,21 | 1,29 |
+| Respiratórias sem Bagé (descritivo) | 0,90 | 0,75 a 1,05 | 1,30 |
+| Menores de 5 anos (descritivo) | 0,96 | 0,78 a 1,24 | 1,41 |
+| 60 anos ou mais (descritivo) | 0,95 | 0,75 a 1,11 | 1,34 |
+
+- **Inconclusivo:** o intervalo inclui 1. Não encontramos associação, e isso não prova que não há
+  efeito: só um aumento de uns 25% ou mais seria bem detectado.
+- O controle não subiu, então esse teste não aponta viés no método.
+- A média simples é maior no risco alto (12,78 contra 11,79 internações em 3 dias), mas a diferença
+  some com os ajustes. Não usar a média simples como evidência.
+- **Queda em 2026:** de janeiro a julho, as internações respiratórias foram 588, contra 880 em 2025
+  (−33%). As lesões ficaram estáveis (371 contra 355), o que sugere que não é falta geral de
+  registros. A causa não é conhecida. Essa checagem foi feita depois de ver o resultado; 2026
+  continua na análise.
+- **Ordem dos registros:** commit do protocolo às 09:24:50; arquivo das internações salvo às
+  09:30:10 (horário da última execução do `ingest_sih.py`). Protocolo e scripts não mudaram depois
+  do commit.
+- Nenhum parâmetro do sistema muda por causa deste resultado.
+
+---
+
 ## Próximos passos
 
 | # | Tarefa | Responsável | Situação |
