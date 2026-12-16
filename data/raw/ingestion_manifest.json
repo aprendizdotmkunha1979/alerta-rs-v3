@@ -994,6 +994,244 @@
         "2026-12-17"
       ],
       "registros": 25968
+    },
+    {
+      "categoria": "internacoes_sih",
+      "arquivo_local": "(apagado após a soma, LGPD)",
+      "url_origem": "ftp://ftp.datasus.gov.br/dissemin/publicos/SIHSUS/200801_/Dados/RDRS2401.dbc",
+      "tamanho_bytes": 5275821,
+      "sha256": "13231bf1cabcd74533e529fd5b8e1aabf898db4cc7a7c6614572086e081b1204"
+    },
+    {
+      "categoria": "internacoes_sih",
+      "arquivo_local": "(apagado após a soma, LGPD)",
+      "url_origem": "ftp://ftp.datasus.gov.br/dissemin/publicos/SIHSUS/200801_/Dados/RDRS2402.dbc",
+      "tamanho_bytes": 4900440,
+      "sha256": "5dc3b6a41d401537d1df8b8acce40db75e7b98a059c7c313282c8a55740ea0b1"
+    },
+    {
+      "categoria": "internacoes_sih",
+      "arquivo_local": "(apagado após a soma, LGPD)",
+      "url_origem": "ftp://ftp.datasus.gov.br/dissemin/publicos/SIHSUS/200801_/Dados/RDRS2403.dbc",
+      "tamanho_bytes": 5365509,
+      "sha256": "6af2baf7ed6e25b60b1552985c3ec194f4856b4bf22757c95454734bb3b72a52"
+    },
+    {
+      "categoria": "internacoes_sih",
+      "arquivo_local": "(apagado após a soma, LGPD)",
+      "url_origem": "ftp://ftp.datasus.gov.br/dissemin/publicos/SIHSUS/200801_/Dados/RDRS2404.dbc",
+      "tamanho_bytes": 5311672,
+      "sha256": "e9d4234b65a79911e8b3f79709b5a68444ead9b724fa64fd6101b3877bf44706"
+    },
+    {
+      "categoria": "internacoes_sih",
+      "arquivo_local": "(apagado após a soma, LGPD)",
+      "url_origem": "ftp://ftp.datasus.gov.br/dissemin/publicos/SIHSUS/200801_/Dados/RDRS2405.dbc",
+      "tamanho_bytes": 5117869,
+      "sha256": "d818f1611f7e20c7f764d9200de9cafe9289f7fc2edb6f19b4f51ab5c7b2632f"
+    },
+    {
+      "categoria": "internacoes_sih",
+      "arquivo_local": "(apagado após a soma, LGPD)",
+      "url_origem": "ftp://ftp.datasus.gov.br/dissemin/publicos/SIHSUS/200801_/Dados/RDRS2406.dbc",
+      "tamanho_bytes": 5377015,
+      "sha256": "76f0f9b1ece0a4473f441b69b593d562f874ab9dab32fdcbbb0f64adb8ba4017"
+    },
+    {
+      "categoria": "internacoes_sih",
+      "arquivo_local": "(apagado após a soma, LGPD)",
+      "url_origem": "ftp://ftp.datasus.gov.br/dissemin/publicos/SIHSUS/200801_/Dados/RDRS2407.dbc",
+      "tamanho_bytes": 5473293,
+      "sha256": "8df7f237c8651197e3ffeaa9e0751f1e7a61d038902852568a908c98d7e30a7f"
+    },
+    {
+      "categoria": "internacoes_sih",
+      "arquivo_local": "(apagado após a soma, LGPD)",
+      "url_origem": "ftp://ftp.datasus.gov.br/dissemin/publicos/SIHSUS/200801_/Dados/RDRS2408.dbc",
+      "tamanho_bytes": 5705036,
+      "sha256": "35f252e836066d74b7c9d7274c9503e4636222cd9dc77049573732cddea5236b"
+    },
+    {
+      "categoria": "internacoes_sih",
+      "arquivo_local": "(apagado após a soma, LGPD)",
+      "url_origem": "ftp://ftp.datasus.gov.br/dissemin/publicos/SIHSUS/200801_/Dados/RDRS2409.dbc",
+      "tamanho_bytes": 5466760,
+      "sha256": "e6c84c4a9c87313b9362d6d799df2c62a41de904d7424186ea5cd847dd905630"
+    },
+    {
+      "categoria": "internacoes_sih",
+      "arquivo_local": "(apagado após a soma, LGPD)",
+      "url_origem": "ftp://ftp.datasus.gov.br/dissemin/publicos/SIHSUS/200801_/Dados/RDRS2410.dbc",
+      "tamanho_bytes": 5820839,
+      "sha256": "b547a10828d78e960b5302c68af7d651a1b98a62f4cee62db914c978f00ba235"
+    },
+    {
+      "categoria": "internacoes_sih",
+      "arquivo_local": "(apagado após a soma, LGPD)",
+      "url_origem": "ftp://ftp.datasus.gov.br/dissemin/publicos/SIHSUS/200801_/Dados/RDRS2411.dbc",
+      "tamanho_bytes": 5410675,
+      "sha256": "a52a62660655c87d3fe22d35ea1b3c224823e1eb224daea031128a19244e95dd"
+    },
+    {
+      "categoria": "internacoes_sih",
+      "arquivo_local": "(apagado após a soma, LGPD)",
+      "url_origem": "ftp://ftp.datasus.gov.br/dissemin/publicos/SIHSUS/200801_/Dados/RDRS2412.dbc",
+      "tamanho_bytes": 5257046,
+      "sha256": "ea647bce9ac11502a7877377e7cbae648368a0aa228726221480b9d5e4ccf7be"
+    },
+    {
+      "categoria": "internacoes_sih",
+      "arquivo_local": "(apagado após a soma, LGPD)",
+      "url_origem": "ftp://ftp.datasus.gov.br/dissemin/publicos/SIHSUS/200801_/Dados/RDRS2501.dbc",
+      "tamanho_bytes": 5254835,
+      "sha256": "49dee8ac9570ca52af34994111b038915c1fdbed04432921f40f8af320397f5c"
+    },
+    {
+      "categoria": "internacoes_sih",
+      "arquivo_local": "(apagado após a soma, LGPD)",
+      "url_origem": "ftp://ftp.datasus.gov.br/dissemin/publicos/SIHSUS/200801_/Dados/RDRS2502.dbc",
+      "tamanho_bytes": 5191386,
+      "sha256": "99f142239a9d077af6a6ef3563178a12302ddc003e94bc9a097751d8509774f8"
+    },
+    {
+      "categoria": "internacoes_sih",
+      "arquivo_local": "(apagado após a soma, LGPD)",
+      "url_origem": "ftp://ftp.datasus.gov.br/dissemin/publicos/SIHSUS/200801_/Dados/RDRS2503.dbc",
+      "tamanho_bytes": 5377816,
+      "sha256": "f96d5ef4eec06e0f2588b135a79b7b9491b6a3c298638ccc1ec54054c6c5e028"
+    },
+    {
+      "categoria": "internacoes_sih",
+      "arquivo_local": "(apagado após a soma, LGPD)",
+      "url_origem": "ftp://ftp.datasus.gov.br/dissemin/publicos/SIHSUS/200801_/Dados/RDRS2504.dbc",
+      "tamanho_bytes": 5500369,
+      "sha256": "dafacaa41b301b5ad82a0456ed8d1acc7e4cf492aaa69f99d26f1f67f9996b84"
+    },
+    {
+      "categoria": "internacoes_sih",
+      "arquivo_local": "(apagado após a soma, LGPD)",
+      "url_origem": "ftp://ftp.datasus.gov.br/dissemin/publicos/SIHSUS/200801_/Dados/RDRS2505.dbc",
+      "tamanho_bytes": 5725170,
+      "sha256": "e3decb2b47700222507fbeaac046551bfe6b9dedc39f862832f3cd641f44c5cb"
+    },
+    {
+      "categoria": "internacoes_sih",
+      "arquivo_local": "(apagado após a soma, LGPD)",
+      "url_origem": "ftp://ftp.datasus.gov.br/dissemin/publicos/SIHSUS/200801_/Dados/RDRS2506.dbc",
+      "tamanho_bytes": 5565277,
+      "sha256": "d19260c10abd739e8976331ec379502291205fdeef575720060186bc8a21ae9c"
+    },
+    {
+      "categoria": "internacoes_sih",
+      "arquivo_local": "(apagado após a soma, LGPD)",
+      "url_origem": "ftp://ftp.datasus.gov.br/dissemin/publicos/SIHSUS/200801_/Dados/RDRS2507.dbc",
+      "tamanho_bytes": 5828250,
+      "sha256": "cd44bd090eb042fd60ea128cd79fbd09aef6cbf5d364a15262891147beebf7d0"
+    },
+    {
+      "categoria": "internacoes_sih",
+      "arquivo_local": "(apagado após a soma, LGPD)",
+      "url_origem": "ftp://ftp.datasus.gov.br/dissemin/publicos/SIHSUS/200801_/Dados/RDRS2508.dbc",
+      "tamanho_bytes": 5799983,
+      "sha256": "aa6709fc135cd041bd969597f84b1f64c27c65674ff2af63751704f5296b13c0"
+    },
+    {
+      "categoria": "internacoes_sih",
+      "arquivo_local": "(apagado após a soma, LGPD)",
+      "url_origem": "ftp://ftp.datasus.gov.br/dissemin/publicos/SIHSUS/200801_/Dados/RDRS2509.dbc",
+      "tamanho_bytes": 5899543,
+      "sha256": "57d11c82341b8424bcff4b368dc36a7bbf892831237d562a345d70d92bb19e8a"
+    },
+    {
+      "categoria": "internacoes_sih",
+      "arquivo_local": "(apagado após a soma, LGPD)",
+      "url_origem": "ftp://ftp.datasus.gov.br/dissemin/publicos/SIHSUS/200801_/Dados/RDRS2510.dbc",
+      "tamanho_bytes": 5935294,
+      "sha256": "d75ca920c3c5198f8d517ea98c4e9a51d1f4b694eafb7875ec6dc0bd490650b3"
+    },
+    {
+      "categoria": "internacoes_sih",
+      "arquivo_local": "(apagado após a soma, LGPD)",
+      "url_origem": "ftp://ftp.datasus.gov.br/dissemin/publicos/SIHSUS/200801_/Dados/RDRS2511.dbc",
+      "tamanho_bytes": 5787022,
+      "sha256": "a119f6e2563dc0a311a2aa0fc61620a6130a45d086213b3820a2e5d459b1b370"
+    },
+    {
+      "categoria": "internacoes_sih",
+      "arquivo_local": "(apagado após a soma, LGPD)",
+      "url_origem": "ftp://ftp.datasus.gov.br/dissemin/publicos/SIHSUS/200801_/Dados/RDRS2512.dbc",
+      "tamanho_bytes": 5533303,
+      "sha256": "1a377d3766c720a0d2bcbae492fbd0a95d6aa5b92662f061f2d78b2b4035103d"
+    },
+    {
+      "categoria": "internacoes_sih",
+      "arquivo_local": "(apagado após a soma, LGPD)",
+      "url_origem": "ftp://ftp.datasus.gov.br/dissemin/publicos/SIHSUS/200801_/Dados/RDRS2601.dbc",
+      "tamanho_bytes": 5490048,
+      "sha256": "61e40a0c6f4e18de01be0da79e7f50e09498c07e259341abc1530022b7dcadb5"
+    },
+    {
+      "categoria": "internacoes_sih",
+      "arquivo_local": "(apagado após a soma, LGPD)",
+      "url_origem": "ftp://ftp.datasus.gov.br/dissemin/publicos/SIHSUS/200801_/Dados/RDRS2602.dbc",
+      "tamanho_bytes": 5322100,
+      "sha256": "8beeffe9f203b81c8429d7f40273e9f5d42f8631f8c65dc5c8e4ffa970b103ec"
+    },
+    {
+      "categoria": "internacoes_sih",
+      "arquivo_local": "(apagado após a soma, LGPD)",
+      "url_origem": "ftp://ftp.datasus.gov.br/dissemin/publicos/SIHSUS/200801_/Dados/RDRS2603.dbc",
+      "tamanho_bytes": 5730767,
+      "sha256": "26411f7a555b62076d846265b5317cd83297d62cf547f32b1c02577aa3ac29b6"
+    },
+    {
+      "categoria": "internacoes_sih",
+      "arquivo_local": "(apagado após a soma, LGPD)",
+      "url_origem": "ftp://ftp.datasus.gov.br/dissemin/publicos/SIHSUS/200801_/Dados/RDRS2604.dbc",
+      "tamanho_bytes": 5842456,
+      "sha256": "538dfad26a2e4e20ce01d4a8e0776d3d69a9a37fe13a899010afc041286fdb50"
+    },
+    {
+      "categoria": "internacoes_sih",
+      "arquivo_local": "(apagado após a soma, LGPD)",
+      "url_origem": "ftp://ftp.datasus.gov.br/dissemin/publicos/SIHSUS/200801_/Dados/RDRS2605.dbc",
+      "tamanho_bytes": 5811867,
+      "sha256": "d2a49ce1ad6e65e28856b14e48df5b24c49cbde0e75b270ce781ca2c8c383e6f"
+    },
+    {
+      "categoria": "internacoes_sih",
+      "arquivo_local": "(apagado após a soma, LGPD)",
+      "url_origem": "ftp://ftp.datasus.gov.br/dissemin/publicos/SIHSUS/200801_/Dados/RDRS2606.dbc",
+      "tamanho_bytes": 5993999,
+      "sha256": "e2c56613ab8ebaaadbcb6e09817beba56b9929a8a13ecd6e8db516ec21b7855c"
+    },
+    {
+      "categoria": "internacoes_sih",
+      "arquivo_local": "(apagado após a soma, LGPD)",
+      "url_origem": "ftp://ftp.datasus.gov.br/dissemin/publicos/SIHSUS/200801_/Dados/RDRS2607.dbc",
+      "tamanho_bytes": 6127103,
+      "sha256": "a8849a202d888c51363364bbcb0d2705b0cb68b59a5e952b667b3e776b3c70fc"
+    },
+    {
+      "categoria": "internacoes_sih",
+      "arquivo_local": "(apagado após a soma, LGPD)",
+      "url_origem": "ftp://ftp.datasus.gov.br/dissemin/publicos/SIHSUS/200801_/Dados/RDRS2608.dbc",
+      "tamanho_bytes": 6028048,
+      "sha256": "29f5fce55ea6c0a0a6fa2e0769a1859bc7065ac4d5a6adff8d3df4fba025be6c"
+    },
+    {
+      "categoria": "internacoes_sih",
+      "arquivo_local": "(apagado após a soma, LGPD)",
+      "url_origem": "ftp://ftp.datasus.gov.br/dissemin/publicos/SIHSUS/200801_/Dados/RDRS2609.dbc",
+      "tamanho_bytes": 6077942,
+      "sha256": "e7c405ec684299cde6253291becd1420d90d0c3291ce788feb7ae61ddf4e4e7d"
+    },
+    {
+      "categoria": "internacoes_sih",
+      "arquivo_local": "(apagado após a soma, LGPD)",
+      "url_origem": "ftp://ftp.datasus.gov.br/dissemin/publicos/SIHSUS/200801_/Dados/RDRS2610.dbc",
+      "tamanho_bytes": 5845093,
+      "sha256": "efab1b929c4c3134df783cc57e5557f1ccdfdafcc63560211cfda6f5c9cf0e7a"
     }
   ],
   "fontes": {
@@ -1032,6 +1270,10 @@
     "previsao_clima_rs": {
       "fonte": "Open-Meteo Previous Runs API (previsões já emitidas)",
       "coletado_em_utc": "2026-12-15T12:17:28.125562+00:00"
+    },
+    "internacoes_sih": {
+      "fonte": "DATASUS SIH-SUS (RD, RS)",
+      "coletado_em_utc": "2026-12-16T12:30:10.954322+00:00"
     }
   }
 }
