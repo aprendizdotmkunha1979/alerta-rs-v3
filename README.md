@@ -92,9 +92,13 @@ Não passou na regra fixada para adotá-lo; **a equipe o escolheu mesmo assim, p
 ML do desafio**. No teste, os dois empatam: 5 de 21 avisos confirmados contra 4 de 21. A
 proximidade continua como comparação.
 
-**Camada de dispersão (14/12, Passo 13):** testada só em dados sintéticos. Falta rodar nos
-dados reais e conferir a % de horas com dispersão desfavorável e a concordância entre o índice
-previsto e o observado, que o `features.py` imprime.
+**Camada de dispersão (14/12, Passo 13a):** nos dados reais, desfavorável em 37,6% das horas com
+previsão. Comparada ao clima observado, pega 65% das horas desfavoráveis, e 37% das que ela marca
+se confirmam.
+
+**Internações respiratórias (16/12, Passo 17, DATASUS):** **inconclusivo**. Razão de taxas entre
+risco alto e baixo de 0,96 (intervalo de 90%: 0,83 a 1,11), com regras registradas antes de baixar
+os dados (`PROTOCOLO_SAUDE.md`). Só um aumento de uns 25% ou mais seria bem detectado.
 
 **Critérios para dizer que o ML vale a pena** (combinados antes de ver o teste):
 
@@ -157,6 +161,7 @@ Todos os parâmetros ficam no `config.py`. Não há variáveis de ambiente de ce
 | `rotina_diaria.py` | Coleta, features, treino e registro, em ordem; para se a previsão for velha demais |
 | `ingest_so2.py`, `preparar_so2.py` | SO₂ horário de Candiota (MonitorAr/MMA): coleta e preparo |
 | `validar_so2.py`, `conferir_so2.py` | Validação externa: risco previsto × SO₂ medido, e checagens do resultado |
+| `ingest_sih.py`, `validar_saude.py` | Validação de saúde: risco previsto × internações respiratórias (DATASUS), conforme o `PROTOCOLO_SAUDE.md` |
 | `diagnostico_polos.py` | Usinas fósseis do RS e períodos críticos por polo (só imprime) |
 | `testes/teste_fumaca.py` | Pipeline completo em dados sintéticos (roda na CI) |
 | `dvc.yaml` | Coletar → features → treinar |
@@ -188,6 +193,8 @@ Todos os parâmetros ficam no `config.py`. Não há variáveis de ambiente de ce
   avaliado e não serve como alvo: tem ~45 km de resolução, usa um inventário de emissões com
   médias mensais (não responde ao despacho real) e não tem arquivo de previsões já emitidas
   (Passo 13).
+- **Efeito na saúde não demonstrado:** o cruzamento com internações foi inconclusivo (Passo 17), e
+  casos leves atendidos na UBS não aparecem nessa base.
 - **Dispersão é uma heurística:** vento fraco, amplitude térmica alta e noite indicam
   condições de inversão, mas não a comprovam.
 - **Atraso do ONS:** com 36h de atraso, uma parte das horas "calmas" já está crítica de
@@ -201,6 +208,7 @@ Todos os parâmetros ficam no `config.py`. Não há variáveis de ambiente de ce
 
 ## Governança (LGPD)
 
-Só bases públicas agregadas (ONS, Open-Meteo e, para validação externa, DATASUS SIH-SUS
-agregado). Nenhum dado pessoal. O DATASUS fica fora do treino e serve só para cruzar os
-alertas com internações respiratórias depois (janela D+1 a D+3).
+Só bases públicas (ONS, Open-Meteo e, para validação externa, MonitorAr e DATASUS SIH-SUS). Os
+arquivos do DATASUS não têm nome, mas têm uma linha por internação: o `ingest_sih.py` os soma por
+dia e apaga. Os totais diários não vão para o Git. O DATASUS fica fora do treino e serve só para
+cruzar o risco com internações respiratórias (janela D+1 a D+3).
