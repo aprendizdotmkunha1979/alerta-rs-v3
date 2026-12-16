@@ -1,7 +1,7 @@
-# Contexto do projeto para a equipe — Alerta Termelétrico RS (V3.1)
+# Contexto do projeto para a equipe — Alerta Termelétrico RS (V3.2)
 
 > Documento de integração. Leia antes de mexer no código, nos dados ou nos slides.
-> Estado em **16/12/2026**, versão da apresentação (**v3.1**). Atualize a seção "Histórico de
+> Estado em **16/12/2026**, versão da apresentação (**v3.2**). Atualize a seção "Histórico de
 > decisões" quando decidir algo novo.
 > O `PASSO_A_PASSO.md` tem todos os detalhes. O `LEIA_V3.md` parou em 14/12 e vale só como
 > histórico: o produto mudou depois dele.
@@ -307,7 +307,7 @@ quatro `disp_prev_*` (camada de dispersão: decidem o aviso, não o despacho).
 | Aviso a partir de **60%** (faixa alta) (15/12) | Na validação, menos avisos falsos que o limiar por F1 (2,4 × 3,2). A ideia surgiu depois de ver o teste |
 | Não somar a auditoria de modelos diferentes (15/12) | Até 15/12 as previsões são de outros modelos; desde 16/12, do Random Forest enxuto |
 | Validação com internações registrada antes dos dados (16/12) | Evita ajustar as regras ao resultado, que foi inconclusivo |
-| **Versão v3.1 congelada para a apresentação** (16/12) | Retreinar muda os números do teste, e eles deixariam de bater com os slides |
+| **Versão v3.2 congelada para a apresentação** (16/12) | Retreinar muda os números do teste, e eles deixariam de bater com os slides |
 
 **Herdadas da V2 (continuam valendo)**
 
