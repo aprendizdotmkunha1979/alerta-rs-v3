@@ -454,6 +454,14 @@ def _horas_txt(valor) -> str:
     return "—" if pd.isna(valor) else f"{int(valor)}h"
 
 
+def _contagem_horas(valor) -> str:
+    """Quantidade de horas por extenso: "7h" parecia horário (7 da manhã) no cartão."""
+    if pd.isna(valor):
+        return "sem previsão"
+    n = int(valor)
+    return "nenhuma hora" if n == 0 else f"{n} hora{'s' if n > 1 else ''}"
+
+
 def texto_dispersao(linha: pd.Series) -> str:
     """Frase sobre a dispersão prevista mostrada à UBS (com as horas desfavoráveis)."""
     h0, h1 = linha["disp_horas_0a24h"], linha["disp_horas_24a48h"]
@@ -528,9 +536,11 @@ def termos_equacao(linha: pd.Series, limiar_mw: float) -> dict[str, dict[str, st
         atmosfera_nota = "Não dá para dizer se a poluição vai se dispersar."
     else:
         atmosfera_nota = (
-            f"Horas com vento fraco, céu limpo e noite: {_horas_txt(linha['disp_horas_0a24h'])} "
-            f"nas próximas 24h e {_horas_txt(linha['disp_horas_24a48h'])} entre 24h e "
-            f"{HORIZONTE_H}h."
+            "Tempo de ar parado (noite, vento fraco e céu limpo): "
+            f"{_contagem_horas(linha['disp_horas_0a24h'])} nas primeiras 24h da previsão e "
+            f"{_contagem_horas(linha['disp_horas_24a48h'])} nas 24h seguintes. A dispersão é "
+            f"considerada ruim a partir de {HORAS_DESFAVORAVEIS_ALERTA} horas em um desses "
+            "períodos."
         )
 
     risco = NIVEIS_EXPOSICAO[linha["exposicao"]]
