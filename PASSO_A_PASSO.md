@@ -1127,6 +1127,29 @@ temperatura descontados.
 
 ---
 
+## Passo 18 — Teste de fontes novas do ONS (17/12/2026): nenhuma passou
+
+Script `testar_fontes_novas.py`, só na validação (34 inícios). Cada grupo entrou sozinho no Random
+Forest enxuto. Critério fixado antes de rodar: Brier pelo menos 0,005 menor, melhora em 4 das 5
+dobras, sem mais avisos falsos por mês e sem menos inícios avisados.
+
+| Grupo | Brier | Dobras melhores | Falsos/mês | Inícios avisados | Resultado |
+|---|---|---|---|---|---|
+| Modelo atual | 0,192 | — | 2,44 | 15 | — |
+| Disponibilidade das usinas (principal) | 0,182 | 3 de 5 | 2,18 | 15 | não passou |
+| Motivo do despacho, só o verificado (exploratório) | 0,191 | 3 de 5 | 2,31 | 14 | não passou |
+| Geração separada por usina (exploratório) | 0,195 | 3 de 5 | 2,12 | 16 | não passou |
+
+- A disponibilidade só falhou no mínimo de 4 dobras. O ganho se concentra na dobra 2 (0,256 para
+  0,204); sem ela, a média das outras quatro fica um pouco pior que a do modelo atual.
+- As fontes novas saem com as mesmas 36h de atraso da geração (medido em 17/12).
+- As colunas do plano do ONS (`val_prog*`) não foram usadas: são descartadas no download.
+- **Limite:** o ONS pode revisar a disponibilidade depois de publicar, então o histórico pode
+  parecer melhor do que era na hora da previsão.
+- O produto não muda. Testar a disponibilidade de novo quando houver mais dados.
+
+---
+
 ## Próximos passos
 
 | # | Tarefa | Responsável | Situação |
